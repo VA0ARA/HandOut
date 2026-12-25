@@ -1,0 +1,9 @@
+dotnet --info
+sudo apt update
+sudo apt install dotnet-sdk-6.0
+...........sdk dot net
+dotnet --list-sdks
+dotnet ef --version
+.........ef
+dotnet tool install --global dotnet-ef
+dotnet ef --version

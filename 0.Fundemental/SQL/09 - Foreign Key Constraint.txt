@@ -1,0 +1,85 @@
+using Microsoft.EntityFrameworkCore;
+
+public class ApplicationDbContext : DbContext
+{
+    public DbSet<Customer> Customers { get; set; }
+    public DbSet<Order> Orders { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        // ایجاد جدول Customers (پدر)
+        modelBuilder.Entity<Customer>()
+            .HasKey(c => c.ID);
+
+        modelBuilder.Entity<Customer>()
+            .Property(c => c.CompanyName)
+            .IsRequired();
+
+        // ایجاد جدول Orders (فرزند) و رابطه Foreign Key
+        modelBuilder.Entity<Order>()
+            .HasKey(o => o.ID);
+
+        modelBuilder.Entity<Order>()
+            .HasOne(o => o.Customer)  // ارتباط با جدول پدر
+            .WithMany(c => c.Orders)  // یک مشتری می‌تواند چندین سفارش داشته باشد
+            .HasForeignKey(o => o.CustomerID) // ارتباط با ستون ID در جدول Customer
+            .OnDelete(DeleteBehavior.Cascade) // حذف رکوردهای فرزند هنگام حذف پدر
+            .OnUpdate(UpdateBehavior.Cascade); // به‌روزرسانی رکوردهای فرزند هنگام به‌روزرسانی پدر
+    }
+}
+
+public class Customer
+{
+    public int ID { get; set; }
+    public string CompanyName { get; set; }
+    public ICollection<Order> Orders { get; set; } // ارتباط یک به چند با جدول Orders
+}
+
+public class Order
+{
+    public int ID { get; set; }
+    public DateTime OrderDate { get; set; }
+    public int CustomerID { get; set; }
+    public Customer Customer { get; set; } // ارتباط با Customer
+}
+......................
+using Microsoft.EntityFrameworkCore;
+
+public class ApplicationDbContext : DbContext
+{
+    public DbSet<ParentTbl> ParentTbl { get; set; }
+    public DbSet<ChildTbl> ChildTbl { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        // ایجاد جدول ParentTbl (پدر)
+        modelBuilder.Entity<ParentTbl>()
+            .HasKey(p => new { p.Col1, p.Col2 }); // کلید ترکیبی
+
+        // ایجاد جدول ChildTbl (فرزند) و Foreign Key
+        modelBuilder.Entity<ChildTbl>()
+            .HasKey(c => new { c.Fld1, c.Fld2 }); // کلید ترکیبی
+
+        modelBuilder.Entity<ChildTbl>()
+            .HasOne(c => c.Parent)  // ارتباط با ParentTbl
+            .WithMany(p => p.ChildTbl) // یک Parent می‌تواند چندین Child داشته باشد
+            .HasForeignKey(c => new { c.Fld1, c.Fld2 }) // مشخص کردن ستون‌های Foreign Key
+            .OnDelete(DeleteBehavior.Cascade); // حذف رکوردهای فرزند هنگام حذف پدر
+    }
+}
+
+public class ParentTbl
+{
+    public int Col1 { get; set; }
+    public int Col2 { get; set; }
+    public ICollection<ChildTbl> ChildTbl { get; set; } // ارتباط یک به چند با ChildTbl
+}
+
+public class ChildTbl
+{
+    public int Fld1 { get; set; }
+    public int Fld2 { get; set; }
+    public string Title { get; set; }
+    public ParentTbl Parent { get; set; } // ارتباط با ParentTbl
+}
+........................

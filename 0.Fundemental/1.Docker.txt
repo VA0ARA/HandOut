@@ -1,0 +1,181 @@
+..........login
+docker login
+get token
+...................................
+#build
+docker build -t my-app:v1 .
+ساخت ایمیج 
+/home/vahid/Projects/MyDotNetApp/
+├── MyDotNetApp.sln
+├── MyDotNetApp.Api/
+│   ├── Program.cs
+│   ├── Controllers/
+│   └── MyDotNetApp.Api.csproj
+└── Dockerfile  <--- فایل Dockerfile دقیقاً باید همین‌جا، کنار فایل .sln یا درون پوشه‌ی اصلی پروژه باشد
+docker run
+docker run -d -p 8080:8080 --name my-running-container my-app:v1
+ساخت کانتینر 
+...................................
+#push
+docker tag my-app:v1 your-username/my-app:v1
+#pull
+docker pull vahid/my-backend-app:v1
+
+#Show image
+docker images
+..........................................سمپل
+
+# --- مرحله اول: بیلد کردن و ساخت فایل‌های خروجی ---
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
+WORKDIR /app
+
+# کپی کردن فایل‌های پروژه و بازگردانی پکیج‌ها (Restore)
+COPY *.csproj ./
+RUN dotnet restore
+
+# کپی کردن بقیه سورس‌کد و انتشار (Publish) برنامه
+COPY . ./
+RUN dotnet publish -c Release -out /app/publish
+
+# --- مرحله دوم: محیط اجرای سبک (Runtime) ---
+FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
+WORKDIR /app
+COPY --from=build /app/publish .
+
+# مشخص کردن دستور نهایی برای اجرای برنامه وقتی کانتینر روشن میشه
+ENTRYPOINT ["dotnet", "MyDotNetApp.dll"]
+.....................................................
+ENV ASPNETCORE_ENVIRONMENT=Production
+ENV DOTNET_RUNNING_IN_CONTAINER=true
+...........................................
+EXPOSE 8080
+EXPOSE 443
+مستند سازی 
+.............................................
+USER app
+.............................................
+VOLUME /app/logs
+volumes:
+      - sql-data:/var/opt/mssql
+volumes:
+      - redis-data:/data
+...................................
+docker compose up -d
+اگر فایل یمل داشته باشی میری داخل 
+..................................................
+CMD ["dotnet", "WebApplication1.dll"] اجرا کن به محض اینکه داکر ران بنیم
+............................................داکر کام پور
+version: '3.8'
+
+services:
+  # --- ۱. مسیج بروکر مشترک (RabbitMQ) ---
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - app-net
+
+  # --- ۲. ردیس برای سرویس الف (با Volume برای حفظ کش‌ها و دیتاها) ---
+  redis-alpha:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-alpha-data:/data
+    networks:
+      - app-net
+
+  # --- ۳. دیتابیس SQL Server سرویس الف (با Volume دائمی) ---
+  sql-alpha:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=YourStrongPassword123
+    ports:
+      - "1433:1433"
+    volumes:
+      - sql-alpha-data:/var/opt/mssql
+    networks:
+      - app-net
+
+  # --- ۴. سابسرویس الف ---
+  service-alpha:
+    build:
+      context: .
+      dockerfile: ServiceAlpha/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - ConnectionStrings__DefaultConnection=Server=sql-alpha;Database=AlphaDb;User=sa;Password=YourStrongPassword123;
+      - Redis__ConnectionString=redis-alpha:6379
+      - RabbitMQ__Host=rabbitmq
+    depends_on:
+      - sql-alpha
+      - redis-alpha
+      - rabbitmq
+    networks:
+      - app-net
+
+  # --- ۵. دیتابیس SQL Server سرویس ب (با Volume دائمی) ---
+  sql-beta:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=YourStrongPassword123
+    volumes:
+      - sql-beta-data:/var/opt/mssql
+    networks:
+      - app-net
+
+  service-beta:
+    build:
+      context: .
+      dockerfile: ServiceBeta/Dockerfile
+    environment:
+      - ConnectionStrings__DefaultConnection=Server=sql-beta;Database=BetaDb;User=sa;Password=YourStrongPassword123;
+      - RabbitMQ__Host=rabbitmq
+    depends_on:
+      - sql-beta
+      - rabbitmq
+    networks:
+      - app-net
+
+  # --- ۶. دیتابیس SQL Server سرویس ث (با Volume دائمی) ---
+  sql-gamma:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=YourStrongPassword123
+    volumes:
+      - sql-gamma-data:/var/opt/mssql
+    networks:
+      - app-net
+
+  service-gamma:
+    build:
+      context: .
+      dockerfile: ServiceGamma/Dockerfile
+    environment:
+      - ConnectionStrings__DefaultConnection=Server=sql-gamma;Database=GammaDb;User=sa;Password=YourStrongPassword123;
+      - RabbitMQ__Host=rabbitmq
+    depends_on:
+      - sql-gamma
+      - rabbitmq
+    networks:
+      - app-net
+
+# --- تعریف شبکه‌ها ---
+networks:
+  app-net:
+    driver: bridge
+
+# --- تعریف Volume های ماندگار برای ذخیره امن اطلاعات روی هارد ---
+volumes:
+  sql-alpha-data:
+  sql-beta-data:
+  sql-gamma-data:
+  redis-alpha-data:
+.................................................
+

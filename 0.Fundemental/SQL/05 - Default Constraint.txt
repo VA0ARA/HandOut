@@ -1,0 +1,59 @@
+using Microsoft.EntityFrameworkCore;
+
+public class ApplicationDbContext : DbContext
+{
+    public DbSet<Student> Students { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        // Students Configuration
+        modelBuilder.Entity<Student>()
+            .ToTable("Students");
+
+        modelBuilder.Entity<Student>()
+            .Property(s => s.NationalCode)
+            .HasDefaultValue(0)
+            .HasColumnType("int");
+
+        modelBuilder.Entity<Student>()
+            .Property(s => s.Family)
+            .IsRequired()
+            .HasMaxLength(100);
+
+        modelBuilder.Entity<Student>()
+            .Property(s => s.MedicalStatus)
+            .HasDefaultValue("ندارد")
+            .HasMaxLength(100);
+
+        modelBuilder.Entity<Student>()
+            .Property(s => s.BloodGroup)
+            .HasDefaultValue("OOOOO")
+            .HasMaxLength(100);
+
+        modelBuilder.Entity<Student>()
+            .Property(s => s.Code1)
+            .HasDefaultValue(100000)
+            .HasColumnType("int");
+
+        modelBuilder.Entity<Student>()
+            .Property(s => s.Code2)
+            .HasDefaultValue(200000)
+            .HasColumnType("int");
+
+        modelBuilder.Entity<Student>()
+            .Property(s => s.City)
+            .HasMaxLength(50)
+            .HasDefaultValue("تهران");
+    }
+}
+
+public class Student
+{
+    public int NationalCode { get; set; }
+    public string Family { get; set; }
+    public string MedicalStatus { get; set; }
+    public string BloodGroup { get; set; }
+    public int Code1 { get; set; }
+    public int Code2 { get; set; }
+    public string City { get; set; }
+}

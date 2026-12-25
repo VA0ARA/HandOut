@@ -1,0 +1,39 @@
+using Microsoft.EntityFrameworkCore;
+
+public class ApplicationDbContext : DbContext
+{
+    public DbSet<Student> Students { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        // UNIQUE KEY در سطح ستون (Column Level)
+        modelBuilder.Entity<Student>()
+            .ToTable("Students");
+
+        modelBuilder.Entity<Student>()
+            .HasKey(s => s.Code); // تعریف کلید اصلی
+
+        // اضافه کردن UNIQUE CONSTRAINT در سطح ستون
+        modelBuilder.Entity<Student>()
+            .HasIndex(s => s.Code)
+            .IsUnique(); // UNIQUE در سطح ستون
+
+        // اگر می‌خواهید یک UNIQUE در سطح ترکیب دو ستون داشته باشید:
+        modelBuilder.Entity<Student>()
+            .HasIndex(s => new { s.FirstName, s.LastName })
+            .IsUnique(); // UNIQUE در سطح جدول (ترکیب ستون‌ها)
+
+        // تنظیم ویژگی‌ها
+        modelBuilder.Entity<Student>()
+            .Property(s => s.Code)
+            .IsRequired(); // تعیین الزامی بودن فیلد
+    }
+}
+
+public class Student
+{
+    public int Code { get; set; }
+    public string FirstName { get; set; }
+    public string LastName { get; set; }
+    public int Age { get; set; }
+}

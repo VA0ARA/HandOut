@@ -1,0 +1,304 @@
+VahisAbedinAra008
+V@ahid@ra008311
+......................
+0.Dockerfile.txt
+تبدیلش  کن به 
+Dockerfile
+با
+ren Dockerfile.txt Dockerfile
+
+FROM nginx
+COPY ./salam/ /usr/share/nginx/html/
+                               فورمت نه نام فایل
+...........................................................................................
+1.NameOfDokerFile:
+Dockerfile
+# حتما حروف کوچک دقت کن نام فایلت دقیقا این باشه
+...........................................................................................
+2.in directory 
+#فابل داخل دایرکوتری پسوند داره پس دستورتم باید پس وند داشته باشه
+Dockerfile.txt 
+...........................................................................................
+3.file dockr
+#من برای این فایل دستور ایمیجو از داکر هاب برداشتم  دایکرکتوریشو گذاشتم
+https://hub.docker.com/_/nginx
+...........................................................................................
+3.build>>ایمیج میسازه
+docker build -t sample:1 -f Dockerfile.txt .
+sample
+با حروف کوچک
+...........................................................................................
+4.docker images
+#ایمیجی که ساختی میاد
+IMAGE      ID             DISK USAGE   CONTENT SIZE   EXTRA
+sample:1   b017c2b4662b        225MB         59.8MB
+...........................................................................................
+5.docker ps
+#داکر اجراشده است یا نه 
+CONTAINER ID   IMAGE      COMMAND                  CREATED         STATUS         PORTS                                     NAMES
+34447a8e934e   sample:1   "/docker-entrypoint.…"   2 minutes ago   Up 2 minutes   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp   kind_blackburn
+...........................................................................................
+6.run>> کانتینر میسازه
+docker run -d -p 8080:80 sample:1
+#اینجا اومدم تغییر دادم سورس کد رو
+docker run -d -p 8080:80 sample:1.2
+d = detached mode>>کانتینر در پس‌زمینه اجرا می‌شه ترمینال تو آزاد می‌مونه
+p = port mapping>>پورت ۸۰ داخل کانتینر (nginx) 
+
+...........................................................................................
+6.docker stop 34447a8e934e
+#بستن کانتینر قبلی
+...........................................................................................
+7.docker rm 34447a8e934e
+#خذف کانتینر قبلی
+...........................................................................................
+9.see list of Imagedocker ps 
+docker ps
+docker ps -a
+...........................................................................................
+10. docker stop c71
+#frist stop then remove
+...........................................................................................
+11.docker rm a2
+#delete
+...........................................................................................
+12.delete all
+docker stop $(docker ps -q)
+docker rm $(docker ps -aq)
+docker rmi sample:1
+...........................................................................................
+13.remove tag from list 
+last:latest   e595f6dfe6d0
+sample:2     e595f6dfe6d0   ← این دوتا در اصل «یک ایمیج» هستن (IMAGE ID یکیه)
+sample:1     4437d3496947
+
+docker rmi last:latest
+..........................................................................................
+15.Add tag                                                                                                                                                   
+IMAGE           ID             DISK USAGE   CONTENT SIZE   EXTRA
+sample:1        4437d3496947        225MB         59.8MB    U
+sample:backup   4437d3496947        225MB         59.8MB    U
+docker tag sample:1 sample:backup
+...........................................................................................
+16.create new image bt tag from last on
+docker build -t sample:1.1 .
+IMAGE           ID             DISK USAGE   CONTENT SIZE   EXTRA
+sample:1        4437d3496947        225MB         59.8MB    U
+sample:1.1      ba74e30bf2a8        225MB         59.8MB    U
+..........................................................................................
+#خیلی خط رنامه
+docker rm $(docker ps -a -q)
+#هر داکری یک اسنیتی دارن که باید بهش دقت بشه
+docker   stop 
+docker   pause
+docker   kill
+docker   create
+.................
+docker pull nignx
+#دانلود  پکیخ به صورت دستی برای فایل داکرت 
+..................................
+#چطور دانلد فایلهای یک داکرمو کنترولر کنم ؟ ممکنه از چند فایل تشکیل شده باشه باید الیاس بهش بدم و چینی از دانلود ها باشه دیگه 
+
+COPY --from=base /app/dist /usr/share/nginx/html
+
+.....................................................................................
+#workdirectory
+......................................................................................
+docker run --name sampledocker -p 9000:80 sample
+                    نام ایمیج                   نام داکر
+..........................................................................................
+docker run --name sampledocker -p 9000:80 -d -e ASP.NETENVIRONMENT sample WEB APP
+#اول اینکه سی ام دی را اشغال نکردم 
+#دوم میتونم محیط دات نتتمم مشخص کنم توو  کانتینرم
+........................................................................................
+docker 7 5 9 
+#delete all 
+............................................................................................
+docker run -d -v /path/on/host:/usr/share/nginx/html nginx
+#volume
+............................................................................................
+docker push
+...........................................................................................
+docker pull 
+................................................................................................
+docker --version
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+https://mcr.microsoft.com/
+...........
+Build کردن ایمیج
+*****************
+# ساخت ایمیج با تگ
+docker build -t my-app:latest .
+
+# یا با نسخه خاص
+docker build -t my-app:v1.0 .
+
+# دیدن ایمیج‌های ساخته شده
+docker images
+
+
+==
+
+Run کردن کانتینر
+***************
+# اجرا در پس‌زمینه (-d = detached)
+docker run -d -p 3000:3000 --name my-container my-app:latest
+
+# اجرا و دیدن لاگ‌ها
+docker run -p 3000:3000 my-app:latest
+
+# اجرا با دسترسی به ترمینال (مفید برای دیباگ)
+docker run -it -p 3000:3000 my-app:latest /bin/sh
+
+docker run -d --name redis-stack -p 6379:6379 -p 8001:8001 redis/redis-stack:latest
+
+docker run -d --name redis-stack -p 6379:6379 -p 8001:8001 redis/redis-stack:latest
+docker exec -it redis-stack redis-cli
+
+
+docker run --name some-mysql -v /my/own/datadir:/var/lib/mysql -e MYSQL_ROOT_PASSWORD=123456 -p 3306:3306 -d mysql
+docker run -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=Password@2" -e "MSSQL_PID=Evaluation" -p 1433:1433 -v sql_server_data:/var/opt/mssql --name sqlserver --hostname sqlserver -d mcr.microsoft.com/mssql/server
+
+
+==
+مدیریت کانتینرها
+****************
+
+# لیست کانتینرهای در حال اجرا
+docker ps
+
+# لیست همه کانتینرها (حتی متوقف شده)
+docker ps -a
+
+# توقف کانتینر
+docker stop my-container
+
+# شروع دوباره
+docker start my-container
+
+# حذف کانتینر
+docker rm my-container
+
+# حذف ایمیج
+docker rmi my-app:latest
+
+
+===
+Pull کردن ایمیج از Docker Hub
+************
+# مثلاً nginx یا postgresql
+docker pull nginx:latest
+docker pull postgres:16
+docker pull redis:alpine
+
+=========
+
+Push کردن ایمیج به Docker Hub
+**********
+اول باید لاگین کنی:
+docker login
+
+تگ کردن ایمیج با نام کاربریت:
+
+docker tag my-app:latest yourusername/my-app:latest
+docker tag my-app:latest yourusername/my-app:v1.0
+
+حالا push کن
+docker push yourusername/my-app:latest
+docker push yourusername/my-app:v1.0
+
+استفاده از docker-compose (برای پروژه‌های چند کانتینری)
+فایل docker-compose.yml بساز:
+YAMLversion: '3.8'
+services:
+ app:
+ build: .
+ ports:
+ - "3000:3000"
+ volumes:
+ - .:/app
+ environment:
+ - NODE_ENV=production
+
+ db:
+ image: postgres:16
+ environment:
+ POSTGRES_DB: mydb
+ POSTGRES_USER: user
+ POSTGRES_PASSWORD: 123456
+ ports:
+ - "5432:5432"
+ volumes:
+ - pgdata:/var/lib/postgresql/data
+
+volumes:
+ pgdata:
+اجرای compose:
+Bashdocker-compose up -d # در پس‌زمینه
+docker-compose down # متوقف و حذف کردن
+docker-compose logs -f # دیدن لاگ‌ها
+docker-compose restart # ری‌استارت
+۱۰. دستورات مفید دیگه
+Bash# پاک کردن همه چیز (احتیاط! همه کانتینرها، ایمیج‌ها، ولوم‌ها پاک میشه)
+docker system prune -a --volumes
+
+# ورود به داخل کانتینر در حال اجرا
+docker exec -it my-container /bin/sh
+# یا bash اگه داشته باشه
+docker exec -it my-container bash
+
+# کپی فایل از/به کانتینر
+docker cp my-container:/app/package.json ./
+docker cp ./index.js my-container:/app/
+
+# دیدن لاگ‌های کانتینر
+docker logs my-container -f
+
+
+خلاصه دستورات مهم یکجا
+build -t name:tag .
+docker run -d -p host:container --name cname name:tag
+docker ps
+docker ps -a
+docker stop/id/rm/id
+docker images
+docker rmi name:tag
+docker pull image:tag
+docker push username/image:tag
+docker exec -it container-name sh
+docker logs -f container-name
+docker-compose up -d
+docker-compose down
+..................
+docker --version
+....................................
+docker images
+....................................
+docker pull hello-world:nanoserver-ltsc2025
+....................................
+docker run devhabitapi:dev
+docker run -it ubuntu:stonking
+اگر تگ داره باید تگشم بزنی 
+ #Stop
+docker stop 69c1bc150e53
+docker ps -a
+کانتینر هارو نمایش میده
+docker ps 
+کانتینر فعالو نشون میده
+.............
+1.
+docker rmi IdContainer
+2.
+docker rmi sha256:4
+           ID Image # delete Image
+ایمیجی پاک میشه کانتینر نداره
+.....................................
+#دریافت ایمج و را ه ندازی ان 
+docker run helloword
+............................................................
+docker build -t myapp:v1 .
+docker tag myapp:latest myapp:v1
+................................................................................
+https://downloadly.ir/elearning/video-tutorials/docker-and-kubernetes-the-complete-course-from-zero-to-hero/
+
+

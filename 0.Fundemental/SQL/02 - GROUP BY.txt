@@ -1,0 +1,68 @@
+using (var dbContext = new NikamoozDbContext())
+{
+    var distinctRecords = dbContext.Orders
+        .Select(o => new { o.EmployeeID, o.CustomerID })
+        .Distinct()
+        .ToList();
+
+    foreach (var record in distinctRecords)
+    {
+        Console.WriteLine($"EmployeeID: {record.EmployeeID}, CustomerID: {record.CustomerID}");
+    }
+}
+
+............
+using (var dbContext = new NikamoozDbContext())
+{
+    var groupedRecords = dbContext.Orders
+        .GroupBy(o => new { o.EmployeeID, o.CustomerID })
+        .Select(g => new { g.Key.EmployeeID, g.Key.CustomerID })
+        .ToList();
+
+    foreach (var record in groupedRecords)
+    {
+        Console.WriteLine($"EmployeeID: {record.EmployeeID}, CustomerID: {record.CustomerID}");
+    }
+}
+.........
+using (var dbContext = new NikamoozDbContext())
+{
+    var groupedRecords = dbContext.Orders
+        .GroupBy(o => o.EmployeeID)
+        .Select(g => new { g.Key.EmployeeID })
+        .ToList();
+
+    foreach (var record in groupedRecords)
+    {
+        Console.WriteLine($"EmployeeID: {record.EmployeeID}");
+    }
+}
+.........
+using (var dbContext = new NikamoozDbContext())
+{
+    var groupedRecords = dbContext.Orders
+        .GroupBy(o => new { o.EmployeeID, o.CustomerID })
+        .Select(g => new { g.Key.EmployeeID, g.Key.CustomerID })
+        .ToList();
+
+    foreach (var record in groupedRecords)
+    {
+        Console.WriteLine($"EmployeeID: {record.EmployeeID}, CustomerID: {record.CustomerID}");
+    }
+}
+........
+using (var dbContext = new NikamoozDbContext())
+{
+    var groupedRecords = dbContext.Orders
+        .GroupBy(o => new { o.EmployeeID, o.CustomerID })
+        .OrderBy(g => g.Key.EmployeeID)  // ترتیب بندی بر اساس EmployeeID
+        .ThenBy(g => g.Key.CustomerID)   // ترتیب بندی بر اساس CustomerID
+        .Select(g => new { g.Key.EmployeeID, g.Key.CustomerID })
+        .ToList();
+
+    foreach (var record in groupedRecords)
+    {
+        Console.WriteLine($"EmployeeID: {record.EmployeeID}, CustomerID: {record.CustomerID}");
+    }
+}
+.........

@@ -1,0 +1,61 @@
+using System;
+using System.Globalization;
+using System.Text.RegularExpressions;
+
+using (var dbContext = new NikamoozDbContext())
+{
+    // Implicit/Explicit Conversion
+    int x = (int)2.7; // Explicit
+    Console.WriteLine(x); // 2
+
+    // معادل WHERE OrderDate = '20160506'
+    var orders1 = dbContext.Orders
+        .Where(o => o.OrderDate == DateTime.ParseExact("20160506", "yyyyMMdd", CultureInfo.InvariantCulture))
+        .ToList();
+
+    DateTime d = DateTime.ParseExact("20160506", "yyyyMMdd", CultureInfo.InvariantCulture);
+    var orders2 = dbContext.Orders
+        .Where(o => o.OrderDate == d)
+        .ToList();
+
+    // GETDATE()
+    var now = DateTime.Now;
+
+    // YEAR / MONTH / DAY
+    var date = new DateTime(2017, 9, 15);
+    int year = date.Year;
+    int month = date.Month;
+    int day = date.Day;
+
+    // DATENAME معادل (توضیحی چون در C# دقیقا تابعی به این نام نداریم)
+    var dayOfWeekName = date.ToString("dddd", new CultureInfo("fa-IR"));
+    var monthName = date.ToString("MMMM", new CultureInfo("fa-IR"));
+    var dayOfYear = date.DayOfYear;
+
+    // DATEPART
+    int weekday = (int)date.DayOfWeek; // Sunday = 0
+    int weekOfYear = CultureInfo.InvariantCulture.Calendar.GetWeekOfYear(
+        date, CalendarWeekRule.FirstDay, DayOfWeek.Saturday);
+
+    // DATEADD
+    var addYear = date.AddYears(1);
+    var subYear = date.AddYears(-1);
+    var addMonth = date.AddMonths(1);
+    var subMonth = date.AddMonths(-1);
+    var addDay = date.AddDays(1);
+    var subDay = date.AddDays(-1);
+
+    // DATEDIFF
+    var date1 = new DateTime(2013, 5, 12);
+    var date2 = DateTime.Now;
+    var diffInDays = (date2 - date1).Days;
+    var diffInSeconds = (date2 - date1).TotalSeconds;
+
+    var ww1Start = new DateTime(1914, 6, 28);
+    var secondsSinceWW1 = (DateTime.Now - ww1Start).TotalSeconds;
+
+    // ISDATE معادل
+    bool isValid1 = DateTime.TryParseExact("20140212", "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
+    bool isValid2 = DateTime.TryParseExact("2000212", "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
+    bool isValid3 = DateTime.TryParseExact("20140231", "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _);
+}

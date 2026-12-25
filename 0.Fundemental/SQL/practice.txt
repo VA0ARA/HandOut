@@ -1,0 +1,8 @@
+USE NikamoozDB
+GO
+
+SELECT 
+    City,
+    LEN(City) - LEN(REPLACE(City, N'ا', N'')) AS AlefCount
+FROM dbo.Customers;
+GO

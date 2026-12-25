@@ -1,0 +1,165 @@
+/*
+Entity Framework Core (EF Core) Code Equivalent
+*/
+
+using Microsoft.EntityFrameworkCore;
+using System.Linq;
+
+// DbContext و مدل‌ها
+public class AppDbContext : DbContext
+{
+    public DbSet<Order> Orders { get; set; }
+    public DbSet<Employee> Employees { get; set; }
+    public DbSet<OrderDetail> OrderDetails { get; set; }
+
+    // برای ایجاد ارتباط بین مدل‌ها و دیتابیس
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+    }
+}
+
+// نمایش تمامی سفارشات مشتری کد 71 از جدول
+using (var context = new AppDbContext())
+{
+    var orders = context.Orders
+                        .Where(o => o.CustomerID == 71)
+                        .Select(o => new { o.OrderID, o.CustomerID })
+                        .ToList();
+}
+
+// نمایش سفارش‌ها با یکی از کدهای مشخص
+using (var context = new AppDbContext())
+{
+    var orders = context.Orders
+                        .Where(o => new[] { 10248, 10253, 10320 }.Contains(o.OrderID))
+                        .Select(o => new { o.OrderID, o.OrderDate })
+                        .ToList();
+}
+
+// نمایش سفارش‌ها به‌جز با کدهای مشخص
+using (var context = new AppDbContext())
+{
+    var orders = context.Orders
+                        .Where(o => !new[] { 10248, 10253, 10320 }.Contains(o.OrderID))
+                        .Select(o => new { o.OrderID, o.OrderDate })
+                        .ToList();
+}
+
+// نمایش سفارش‌ها با کد کارمند بین 3 و 7
+using (var context = new AppDbContext())
+{
+    var orders = context.Orders
+                        .Where(o => o.EmployeeID >= 3 && o.EmployeeID <= 7)
+                        .Select(o => new { o.OrderID, o.EmployeeID })
+                        .ToList();
+}
+
+// معادل استفاده از IN برای همان کوئری بالا
+using (var context = new AppDbContext())
+{
+    var orders = context.Orders
+                        .Where(o => new[] { 3, 4, 5, 6, 7 }.Contains(o.EmployeeID))
+                        .Select(o => new { o.OrderID, o.EmployeeID })
+                        .ToList();
+}
+
+// نمایش کارمندانی که نام خانوادگی‌شان با حرف الف شروع می‌شود
+using (var context = new AppDbContext())
+{
+    var employees = context.Employees
+                           .Where(e => EF.Functions.Like(e.LastName, "ا%"))
+                           .Select(e => new { e.FirstName, e.LastName })
+                           .ToList();
+}
+
+// نمایش کارمندانی که نام خانوادگی‌شان با حرف الف شروع نمی‌شود
+using (var context = new AppDbContext())
+{
+    var employees = context.Employees
+                           .Where(e => !EF.Functions.Like(e.LastName, "ا%"))
+                           .Select(e => new { e.FirstName, e.LastName })
+                           .ToList();
+}
+
+// نمایش کارمندانی که نام خانوادگی‌شان به حرف ی ختم می‌شود
+using (var context = new AppDbContext())
+{
+    var employees = context.Employees
+                           .Where(e => EF.Functions.Like(e.LastName, "%ی"))
+                           .Select(e => new { e.FirstName, e.LastName })
+                           .ToList();
+}
+
+// نمایش کارمندانی که نام خانوادگی‌شان با یکی از حرف الف تا پ شروع می‌شود
+using (var context = new AppDbContext())
+{
+    var employees = context.Employees
+                           .Where(e => EF.Functions.Like(e.LastName, "[ا-پ]%"))
+                           .Select(e => new { e.FirstName, e.LastName })
+                           .ToList();
+}
+
+// نمایش کارمندانی که نام آن‌ها سه کاراکتری است و با حرف س شروع می‌شود
+using (var context = new AppDbContext())
+{
+    var employees = context.Employees
+                           .Where(e => EF.Functions.Like(e.FirstName, "س__"))
+                           .Select(e => new { e.FirstName, e.LastName })
+                           .ToList();
+}
+
+// نمایش سفارش‌ها از یک تاریخ مشخص به‌بعد
+using (var context = new AppDbContext())
+{
+    var orders = context.Orders
+                        .Where(o => o.OrderDate >= new DateTime(2016, 4, 30))
+                        .Select(o => new { o.OrderID, o.EmployeeID, o.OrderDate })
+                        .ToList();
+}
+
+// مشاهده سفارش‌ها توسط کارمندان 1، 2 یا 3 از یک تاریخ مشخص به‌بعد
+using (var context = new AppDbContext())
+{
+    var orders = context.Orders
+                        .Where(o => o.OrderDate >= new DateTime(2016, 4, 30) && new[] { 1, 2, 3 }.Contains(o.EmployeeID))
+                        .Select(o => new { o.OrderID, o.EmployeeID, o.OrderDate })
+                        .ToList();
+}
+
+// مشاهده سفارش‌ها توسط کارمندان 1، 2 یا 3 یا از یک تاریخ مشخص به‌بعد
+using (var context = new AppDbContext())
+{
+    var orders = context.Orders
+                        .Where(o => o.OrderDate >= new DateTime(2016, 4, 30) || new[] { 1, 2, 3 }.Contains(o.EmployeeID))
+                        .Select(o => new { o.OrderID, o.EmployeeID, o.OrderDate })
+                        .ToList();
+}
+
+// محاسبه تخفیف کل
+using (var context = new AppDbContext())
+{
+    var orderDetails = context.OrderDetails
+                              .Select(od => new
+                              {
+                                  od.OrderID,
+                                  od.ProductID,
+                                  od.Qty,
+                                  od.UnitPrice,
+                                  od.Discount,
+                                  Val = od.Qty * od.UnitPrice * (1 - od.Discount)
+                              })
+                              .ToList();
+}
+
+// محاسبه اولویت اجرای اپراتورها در EF Core
+var result1 = 10 + 2 * 3; // 16
+var result2 = (10 + 2) * 3; // 36
+
+using (var context = new AppDbContext())
+{
+    var orders = context.Orders
+                        .Where(o => (o.CustomerID == 1 && new[] { 1, 3, 5 }.Contains(o.EmployeeID)) || (o.CustomerID == 85 && new[] { 2, 4, 6 }.Contains(o.EmployeeID)))
+                        .Select(o => new { o.OrderID, o.CustomerID, o.EmployeeID, o.OrderDate })
+                        .ToList();
+}

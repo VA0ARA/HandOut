@@ -1,0 +1,81 @@
+/*
+Entity Framework Core (EF Core) Code Equivalent
+*/
+
+using Microsoft.EntityFrameworkCore;
+using System.Linq;
+using System;
+using System.Collections.Generic;
+
+// DbContext و مدل‌ها
+public class AppDbContext : DbContext
+{
+    public DbSet<Order> Orders { get; set; }
+    
+    // برای ایجاد ارتباط بین مدل‌ها و دیتابیس
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+    }
+}
+
+// فهرست تمامی سفارشات مرتب شده بر اساس جدیدترین تاریخ
+using (var context = new AppDbContext())
+{
+    var result = context.Orders
+                       .OrderByDescending(o => o.OrderDate)
+                       .Select(o => new { o.OrderID, o.OrderDate })
+                       .ToList();
+}
+
+// مشاهده جدیدترین 5 سفارش ثبت شده
+using (var context = new AppDbContext())
+{
+    var result = context.Orders
+                       .OrderByDescending(o => o.OrderDate)
+                       .Take(5)
+                       .Select(o => new { o.OrderID, o.OrderDate })
+                       .ToList();
+}
+
+// مشاهده قدیمی ترین 5 سفارش ثبت شده
+using (var context = new AppDbContext())
+{
+    var result = context.Orders
+                       .OrderBy(o => o.OrderDate)
+                       .Take(5)
+                       .Select(o => new { o.OrderID, o.OrderDate })
+                       .ToList();
+}
+
+// انتخاب پنج درصد از جدیدترین سفارش های ثبت شده
+using (var context = new AppDbContext())
+{
+    var totalOrders = context.Orders.Count();
+    var percentage = (int)(totalOrders * 0.05);  // پنج درصد از کل سفارشات
+    
+    var result = context.Orders
+                       .OrderByDescending(o => o.OrderDate)
+                       .Take(percentage)
+                       .Select(o => new { o.OrderID, o.OrderDate })
+                       .ToList();
+}
+
+// ORDER BY بدون استفاده از TOP فیلتر
+using (var context = new AppDbContext())
+{
+    var result = context.Orders
+                       .Take(5)
+                       .Select(o => new { o.OrderID, o.OrderDate, o.CustomerID, o.EmployeeID })
+                       .ToList();
+}
+
+// انتخاب جدیدترین پنج سفارش ثبت‌شده با درنظر گرفتن سایر مقادیر برابر
+using (var context = new AppDbContext())
+{
+    var result = context.Orders
+                       .OrderByDescending(o => o.OrderDate)
+                       .Take(5)  // In SQL, this would be TOP(5) WITH TIES, but EF Core doesn't support WITH TIES directly.
+                       .Select(o => new { o.OrderID, o.OrderDate, o.CustomerID, o.EmployeeID })
+                       .ToList();
+}

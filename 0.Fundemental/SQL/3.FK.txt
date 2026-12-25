@@ -1,0 +1,79 @@
+CREATE DATABASE Test01;
+GO
+
+USE Test01;
+GO
+
+CREATE TABLE Employees_NOACTION (
+    EmpId INT IDENTITY PRIMARY KEY,
+    EmpName NVARCHAR(100),
+    DeptId INT NOT NULL,
+    CONSTRAINT FK_NOACTION
+        FOREIGN KEY (DeptId)
+        REFERENCES Departments(DeptId)
+        ON DELETE NO ACTION
+);
+
+
+CREATE TABLE Employees_RESTRICT (
+    EmpId INT IDENTITY PRIMARY KEY,
+    EmpName NVARCHAR(100),
+    DeptId INT NOT NULL,
+    CONSTRAINT FK_RESTRICT
+        FOREIGN KEY (DeptId)
+        REFERENCES Departments(DeptId)
+        ON DELETE RESTRICT
+);
+
+CREATE TABLE Employees_CASCADE (
+    EmpId INT IDENTITY PRIMARY KEY,
+    EmpName NVARCHAR(100),
+    DeptId INT NOT NULL,
+    CONSTRAINT FK_CASCADE
+        FOREIGN KEY (DeptId)
+        REFERENCES Departments(DeptId)
+        ON DELETE CASCADE
+);
+
+CREATE TABLE Employees_SETNULL (
+    EmpId INT IDENTITY PRIMARY KEY,
+    EmpName NVARCHAR(100),
+    DeptId INT NULL,
+    CONSTRAINT FK_SETNULL
+        FOREIGN KEY (DeptId)
+        REFERENCES Departments(DeptId)
+        ON DELETE SET NULL
+);
+
+CREATE TABLE Employees_SETDEFAULT (
+    EmpId INT IDENTITY PRIMARY KEY,
+    EmpName NVARCHAR(100),
+    DeptId INT NOT NULL DEFAULT 1,   -- مقدار پیش‌فرض باید وجود داشته باشد
+    CONSTRAINT FK_SETDEFAULT
+        FOREIGN KEY (DeptId)
+        REFERENCES Departments(DeptId)
+        ON DELETE SET DEFAULT
+);
+
+CREATE TABLE Employees_DEFAULT (
+    EmpId INT IDENTITY PRIMARY KEY,
+    EmpName NVARCHAR(100),
+    DeptId INT NOT NULL,
+    CONSTRAINT FK_DEFAULT
+        FOREIGN KEY (DeptId)
+        REFERENCES Departments(DeptId)
+);
+
+CREATE TABLE Employees_UpdateCases (
+    EmpId INT IDENTITY PRIMARY KEY,
+    EmpName NVARCHAR(100),
+    DeptId INT NULL DEFAULT 1,
+    CONSTRAINT FK_UpdateCases
+        FOREIGN KEY (DeptId)
+        REFERENCES Departments(DeptId)
+        ON DELETE SET NULL      -- رفتار حذف
+        ON UPDATE CASCADE       -- رفتار آپدیت
+);
+
+
+

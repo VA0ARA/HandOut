@@ -1,0 +1,33 @@
+using Microsoft.EntityFrameworkCore;
+
+public class ApplicationDbContext : DbContext
+{
+    public DbSet<Student> Students { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        // Primary Key در سطح ستون (Column Level)
+        modelBuilder.Entity<Student>()
+            .ToTable("Students");
+
+        modelBuilder.Entity<Student>()
+            .HasKey(s => s.Code); // تعیین Primary Key در سطح ستون
+
+        // اگر می‌خواهید روی ترکیب دو ستون به عنوان Primary Key اعمال کنید:
+        modelBuilder.Entity<Student>()
+            .HasKey(s => new { s.FirstName, s.LastName }); // Primary Key در سطح جدول (Combination of Columns)
+
+        // تنظیم ویژگی‌ها
+        modelBuilder.Entity<Student>()
+            .Property(s => s.Code)
+            .IsRequired(); // تعیین الزامی بودن فیلد
+    }
+}
+
+public class Student
+{
+    public int Code { get; set; }
+    public string FirstName { get; set; }
+    public string LastName { get; set; }
+    public int Age { get; set; }
+}

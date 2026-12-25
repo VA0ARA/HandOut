@@ -1,0 +1,153 @@
+========================================
+Git_General
+========================================
+
+1. دستورات عمومی و مدیریت فایل‌ها (General & Files)
+- pwd: نمایش مسیر پوشه‌ی فعلی
+- mkdir <folder>: ساخت یک پوشه‌ی جدید
+- cd <path>: رفتن به داخل یک پوشه (مثلاً cd test/ یا cd ~/Desktop/test/)
+- cd ..: بازگشت به پوشه‌ی قبلی (یک سطح بالاتر)
+- ls -la: نمایش جزئیات کامل فایل‌ها و پوشه‌ها (شامل فایل‌های مخفی)
+- ls -la .git: نمایش محتویات و جزئیات پوشه‌ی مخفی گیت
+- rm -r <folder>: حذف کامل یک پوشه و محتویات آن
+================================================================================================================================================================
+Configuration
+===============================================================================================================================================================
+
+- تنظیم نام کاربری: git config --global user.name "vahid ara"
+- تنظیم ایمیل: git config --global user.email vahidaara@gmail.com
+- مشاهده‌ی کل تنظیمات: git config --list
+- مشاهده‌ی ایمیل یا نام: git config user.email / git config user.name
+- بررسی فایل کانفیگ سراسری: cd ~ سپس cat .gitconfig
+- تعیین ویرایشگر پیش‌فرض: git config --global core.editor "name of your program"
+- راهنما: git help / git help log
+================================================================================================================================================================
+Status & Diff
+===============================================================================================================================================================
+- git status: نمایش وضعیت فایل‌ها
+- git diff: نمایش تغییرات رخ داده در Working Directory
+- git diff --staged: نمایش تغییرات رفته به مرحله‌ی Staging
+- git diff --color-words: نمایش تغییرات کلمات با رنگ‌های مختلف
+===============================================================================================================================================================
+Log
+===============================================================================================================================================================
+git log 
+git log --since=2015-06-09
+git log --until=2015-06-09
+git log --author=2015-06-09
+===============================================================================================================================================================
+Conection With RemoteReposetory
+===============================================================================================================================================================
+1.conect to Remote_Repo:
+git remote add origin <url>
+2.see list of Repo:
+git remote -v
+3.set another Remote_Repo
+git remote set-url origin <new url>
+4.synic add RemotRepo
+git remote add github <github-url>
+git remote add gitlab <gitlab-url>
+===============================================================================================================================================================
+Communice With RemoteReposetory
+===============================================================================================================================================================
+1.git clone 
+2.git push 
+git push -u origin main  # first talk!
+git push <remote> <branch>
+git push origin main
+***set-upstream
+git push -u origin NameOfNewBaranch
+زمانی که من یک برنچ ساختم رو لوکالم ولی رو ریموتمنیست !
+Merge Request...
+****Force Push
+git push origin main -f
+زمانی که تاریخچه در لوکال تو تغییر کرده اما در ریموت خیر ریموت قبول نمیکند تو مجبور میکنی قبول کند!
+2.git fetch 
+git log HEAD..origin/main --oneline
+3.git pull <remote> <branch>
+git pull origin main
+ham fetch mokone ham merge
+4.git merge
+git merge origin/main
+5.git rebase main
+git log --oneline --decorate --all --color --topo-order
+================================================================================================================================================================
+Moving Between Phases
+================================================================================================================================================================
+1.workingDirectory:
+		- git init: مقداردهی اولیه مخزن گیت
+		1.write code but suddently change my branch
+			BUGE!!!! use stash
+		2.write code but close the IDE
+			git dose not have Iea abour your code!!!
+ 2.stash: 
+- git stash apply: بازگرداندن تغییرات استش شده
+- git stash list: نمایش لیست استش‌ها
+- git stash clear: پاک کردن تمام استش‌ها
+3.stage:
+- git add .
+git add filename.cs
+git add Program.cs Startup.cs
+git add *.cs
+4.Repo_local:
+- git commit -m "description"
+- git commit --amend -m "New message"
+5.RemotRepo:
+- git push .....
+****************************Undo & Reset*********************
+1.delete from working Directory
+git restore <filename>
+git restore .
+2. move frow stage to working directory 
+git reset <filename>
+git reset
+3.move from repo to stage
+git reset --soft <SHA1>
+4.move from repo to workingdir
+git reset --mixed <SHA1>
+5.move from repo to nothing 
+git reset --hard <SHA1>
+6.revert commite
+git revert <commit-hash>
+
+===============================================================================================================================================================
+Beranching
+===============================================================================================================================================================
+8. شاخه‌ها (Branching)
+- ساخت شاخه جدید: git branch <name>
+- ساخت و انتقال هم‌زمان: git switch -c <name>
+- لیست شاخه‌ها: git branch
+- تغییر شاخه: git checkout <branch> یا git switch <branch>
+- تغییر نام شاخه فعلی: git branch -M main
+- ایجاد شاخه روی سرور: git push --set-upstream origin <branch>
+===============================================================================================================================================================
+Merge, Rebase & Conflict
+===============================================================================================================================================================
+10. ادغام، ری‌بیس و مدیریت تداخل ()
+- git merge <branch>: ادغام شاخه با حفظ تاریخچه
+- git rebase <branch>: انتقال کامیت‌ها به بالای شاخه مقصد (خطی کردن تاریخچه)
+- مراحل حل Conflict (تداخل):
+  1. ویرایش فایل (مثلاً با nano) و پاک کردن علامت‌های <<<<<< و >>>>>>
+  2. git add <filename>
+  3. git commit یا git rebase --continue
+===============================================================================================================================================================
+GitLab
+===============================================================================================================================================================
+Ara008
+Surin008311
+https://gitlab.com/ara008-group/Ara008-project
+........................
+# Clone a repository
+git clone https://gitlab.com/username/project.git
+
+# Create a new branch
+git checkout -b feature-login
+
+# Stage changes
+git add .
+
+# Commit changes
+git commit -m "Add login feature"
+
+# Push branch
+git push origin feature-login

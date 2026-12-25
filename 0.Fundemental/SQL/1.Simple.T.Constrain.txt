@@ -1,0 +1,27 @@
+CREATE DATABASE Test01;
+GO
+
+USE Test01;
+GO
+CREATE TABLE Departments (
+    DeptId INT IDENTITY(1,1) PRIMARY KEY,  -- کلید اصلی + identity
+    DeptName NVARCHAR(100) NOT NULL UNIQUE,  -- یونیک
+    CreatedAt DATETIME NOT NULL DEFAULT GETDATE()  -- مقدار پیش‌فرض
+);
+
+CREATE TABLE Employees (
+    EmpId INT IDENTITY(1,1) PRIMARY KEY,         -- کلید اصلی + identity
+    FullName NVARCHAR(150) NOT NULL,             -- نال نبودن
+    NationalCode CHAR(10) NOT NULL UNIQUE,       -- یونیک
+    Age INT NOT NULL CHECK (Age >= 18),          -- چک کانسترینت
+    Salary DECIMAL(10,2) NOT NULL DEFAULT 5000,  -- پیش‌فرض
+    DeptId INT NOT NULL,                         -- کلید خارجی
+
+    -- کلید خارجی با رفتار حذف
+    CONSTRAINT FK_Employees_Departments
+        FOREIGN KEY (DeptId)
+        REFERENCES Departments(DeptId)
+        ON DELETE NO ACTION    -- یا CASCADE یا SET NULL
+);
+
+

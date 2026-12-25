@@ -1,0 +1,97 @@
+/*
+Entity Framework Core (EF Core) Code Equivalent
+*/
+
+using Microsoft.EntityFrameworkCore;
+using System.Linq;
+using System;
+
+// DbContext و مدل‌ها
+public class AppDbContext : DbContext
+{
+    public DbSet<Order> Orders { get; set; }
+
+    // برای ایجاد ارتباط بین مدل‌ها و دیتابیس
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+    }
+}
+
+// بدون جدول SELECT
+using (var context = new AppDbContext())
+{
+    var query1 = context.Orders
+                        .FromSqlRaw("SELECT N'علی'") // فرضی، برای دستور SQL خام استفاده می‌شود.
+                        .ToList();
+
+    var query2 = context.Orders
+                        .FromSqlRaw("SELECT 1, 5*4, 'Test', N'علی'")
+                        .ToList();
+}
+
+// انتخاب تمامی ستون‌های جدول Orders
+using (var context = new AppDbContext())
+{
+    var orders = context.Orders
+                        .ToList();
+}
+
+// Drag & Drop درج تمامی ستون‌های یک جدول
+using (var context = new AppDbContext())
+{
+    var orders = context.Orders
+                        .Select(o => new { o.OrderID, o.CustomerID, o.EmployeeID, o.OrderDate, o.ShipperID, o.Freight })
+                        .ToList();
+}
+
+// انتخاب ستون‌های دلخواه از جدول
+using (var context = new AppDbContext())
+{
+    var orders = context.Orders
+                        .Select(o => new { o.OrderID, o.OrderDate })
+                        .ToList();
+}
+
+// Alias: استفاده از alias برای فیلدهای محاسبه شده
+using (var context = new AppDbContext())
+{
+    var orders = context.Orders
+                        .Select(o => new { o.EmployeeID, OrderYear = EF.Functions.DatePart("year", o.OrderDate) })
+                        .ToList();
+}
+
+// معادل کوئری بالا با استفاده از alias 
+using (var context = new AppDbContext())
+{
+    var orders = context.Orders
+                        .Select(o => new { o.EmployeeID, OrderYear = EF.Functions.DatePart("year", o.OrderDate) })
+                        .ToList();
+}
+
+// اصلاح کوئری برای فیلتر کردن بر اساس سال
+using (var context = new AppDbContext())
+{
+    var orders = context.Orders
+                        .Where(o => EF.Functions.DatePart("year", o.OrderDate) > 2015)
+                        .Select(o => new { o.OrderID, OrderYear = EF.Functions.DatePart("year", o.OrderDate) })
+                        .ToList();
+}
+
+// اصلاح فیلتر برای تاریخ
+using (var context = new AppDbContext())
+{
+    var orders = context.Orders
+                        .Where(o => o.OrderDate > new DateTime(2015, 12, 31))
+                        .Select(o => new { o.OrderID, OrderYear = EF.Functions.DatePart("year", o.OrderDate) })
+                        .ToList();
+}
+
+// نمایش سفارش‌ها از یک تاریخ مشخص به‌بعد
+using (var context = new AppDbContext())
+{
+    var orders = context.Orders
+                        .Where(o => o.OrderDate >= new DateTime(2016, 1, 1))
+                        .Select(o => new { o.OrderID, OrderYear = EF.Functions.DatePart("year", o.OrderDate) })
+                        .ToList();
+}

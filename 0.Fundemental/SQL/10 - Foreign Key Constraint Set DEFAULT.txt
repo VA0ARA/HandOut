@@ -1,0 +1,42 @@
+using Microsoft.EntityFrameworkCore;
+
+public class ApplicationDbContext : DbContext
+{
+    public DbSet<JobType> JobTypes { get; set; }
+    public DbSet<Employee> Employees { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        // ایجاد جدول Job_Type (پدر)
+        modelBuilder.Entity<JobType>()
+            .HasKey(j => j.Code);
+
+        modelBuilder.Entity<JobType>()
+            .Property(j => j.Title)
+            .IsRequired();
+
+        // ایجاد جدول Employees (فرزند) و Foreign Key
+        modelBuilder.Entity<Employee>()
+            .HasKey(e => e.ID);
+
+        modelBuilder.Entity<Employee>()
+            .HasOne(e => e.JobType)  // ارتباط با JobType
+            .WithMany()  // JobType می‌تواند چندین Employee داشته باشد
+            .HasForeignKey(e => e.JobTitle)  // ارتباط با JobTitle در جدول Employee
+            .OnDelete(DeleteBehavior.SetNull);  // رفتار حذف رکوردهای فرزند هنگام حذف پدر (SetNull)
+    }
+}
+
+public class JobType
+{
+    public int Code { get; set; }
+    public string Title { get; set; }
+}
+
+public class Employee
+{
+    public int ID { get; set; }
+    public string Family { get; set; }
+    public string JobTitle { get; set; }
+    public JobType JobType { get; set; }
+}

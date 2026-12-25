@@ -1,0 +1,89 @@
+/*
+Entity Framework Core (EF Core) Code Equivalent
+*/
+
+using Microsoft.EntityFrameworkCore;
+using System.Linq;
+using System;
+
+// DbContext و مدل‌ها
+public class AppDbContext : DbContext
+{
+    public DbSet<Order> Orders { get; set; }
+    public DbSet<Employee> Employees { get; set; }
+
+    // برای ایجاد ارتباط بین مدل‌ها و دیتابیس
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+    }
+}
+
+// مشاهده فهرست کارمندانی که با مشتری 71 ثبت سفارش داشته‌اند
+using (var context = new AppDbContext())
+{
+    var result = context.Orders
+                       .Where(o => o.CustomerID == 71)
+                       .Select(o => o.EmployeeID)
+                       .ToList();
+}
+
+// DISTINCT: عدم در نظر گرفتن مقادیر تکراری
+using (var context = new AppDbContext())
+{
+    var result = context.Orders
+                       .Where(o => o.CustomerID == 71)
+                       .Select(o => o.EmployeeID)
+                       .Distinct()
+                       .ToList();
+}
+
+// مشاهده فهرست کارمندانی که با مشتری 71 ثبت سفارش داشته‌اند به‌همراه سال ثبت سفارش
+using (var context = new AppDbContext())
+{
+    var result = context.Orders
+                       .Where(o => o.CustomerID == 71)
+                       .Select(o => new { o.EmployeeID, OrderYear = EF.Functions.DatePart("year", o.OrderDate) })
+                       .OrderBy(o => o.EmployeeID)
+                       .ToList();
+}
+
+// DISTINCT بر روی بیش از یک ستون
+using (var context = new AppDbContext())
+{
+    var result = context.Orders
+                       .Where(o => o.CustomerID == 71)
+                       .Select(o => new { o.EmployeeID, OrderYear = EF.Functions.DatePart("year", o.OrderDate) })
+                       .Distinct()
+                       .OrderBy(o => o.EmployeeID)
+                       .ToList();
+}
+
+// DISTINCT با استفاده از ORDER BY
+using (var context = new AppDbContext())
+{
+    var result = context.Employees
+                       .Select(e => e.State)
+                       .Distinct()
+                       .ToList();
+}
+
+// DISTINCT با استفاده از ORDER BY و چندین ستون
+using (var context = new AppDbContext())
+{
+    var result = context.Employees
+                       .Select(e => new { e.State, e.EmployeeID })
+                       .Distinct()
+                       .OrderBy(e => e.EmployeeID)
+                       .ToList();
+}
+
+// چالش استفاده از DISTINCT و ORDER BY با یک ستون فقط
+using (var context = new AppDbContext())
+{
+    var result = context.Employees
+                       .Select(e => e.State)
+                       .Distinct()
+                       .OrderBy(e => e.EmployeeID) // توجه: باید بر اساس ستون خاصی مرتب‌سازی انجام شود
+                       .ToList();
+}

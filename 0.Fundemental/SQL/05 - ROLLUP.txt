@@ -1,0 +1,101 @@
+SELECT
+	CustomerID,
+	COUNT(OrderID) AS Num
+FROM dbo.Orders
+GROUP BY CustomerID WITH ROLLUP;
+.......
+using (var dbContext = new NikamoozDbContext())
+{
+    var ordersRollup = dbContext.Orders
+        .GroupBy(o => o.CustomerID)
+        .Select(g => new { g.Key, Num = g.Count() })
+        .ToList();
+
+    foreach (var record in ordersRollup)
+    {
+        Console.WriteLine($"CustomerID: {record.Key}, Num of Orders: {record.Num}");
+    }
+}
+...........
+SELECT
+	EmployeeID,
+	YEAR(OrderDate) AS OrderYear,
+	MONTH(OrderDate) AS OrderMonth,
+	COUNT(OrderID) AS Num
+FROM dbo.Orders
+WHERE EmployeeID IN (1, 2)
+GROUP BY ROLLUP(EmployeeID, YEAR(OrderDate), MONTH(OrderDate));
+.......
+using (var dbContext = new NikamoozDbContext())
+{
+    var ordersByEmployeeAndYearMonth = dbContext.Orders
+        .Where(o => o.EmployeeID == 1 || o.EmployeeID == 2)
+        .GroupBy(o => new { o.EmployeeID, Year = o.OrderDate.Year, Month = o.OrderDate.Month })
+        .Select(g => new { g.Key.EmployeeID, g.Key.Year, g.Key.Month, Num = g.Count() })
+        .ToList();
+
+    foreach (var record in ordersByEmployeeAndYearMonth)
+    {
+        Console.WriteLine($"EmployeeID: {record.EmployeeID}, Year: {record.Year}, Month: {record.Month}, Num of Orders: {record.Num}");
+    }
+}
+............
+SELECT
+	CustomerID,
+	COUNT(OrderID) AS Num,
+	GROUPING(CustomerID) AS GROUPING_CustomerID
+FROM dbo.Orders
+GROUP BY ROLLUP(CustomerID);
+.........
+using (var dbContext = new NikamoozDbContext())
+{
+    var ordersWithGrouping = dbContext.Orders
+        .GroupBy(o => o.CustomerID)
+        .Select(g => new 
+        { 
+            CustomerID = g.Key,
+            Num = g.Count(),
+            GroupingCustomerID = g.Key == null ? 1 : 0 // مشخص کردن سطرهایی که در نتیجه GROUP BY برای ROLLUP موجود نیستند
+        })
+        .ToList();
+
+    foreach (var record in ordersWithGrouping)
+    {
+        Console.WriteLine($"CustomerID: {record.CustomerID}, Num of Orders: {record.Num}, Grouping_CustomerID: {record.GroupingCustomerID}");
+    }
+}
+...........
+SELECT
+	EmployeeID,
+	YEAR(OrderDate) AS OrderYear,
+	MONTH(OrderDate) AS OrderMonth,
+	COUNT(OrderID) AS Num,
+	GROUPING(EmployeeID) AS GROUPING_EmployeeID,
+	GROUPING(YEAR(OrderDate)) AS GROUPING_Year,
+	GROUPING(MONTH(OrderDate)) AS GROUPING_Month
+FROM dbo.Orders
+GROUP BY ROLLUP(EmployeeID, YEAR(OrderDate), MONTH(OrderDate));
+...........
+using (var dbContext = new NikamoozDbContext())
+{
+    var ordersByEmployeeYearMonth = dbContext.Orders
+        .GroupBy(o => new { o.EmployeeID, Year = o.OrderDate.Year, Month = o.OrderDate.Month })
+        .Select(g => new 
+        {
+            g.Key.EmployeeID,
+            g.Key.Year,
+            g.Key.Month,
+            Num = g.Count(),
+            GroupingEmployeeID = g.Key.EmployeeID == null ? 1 : 0,
+            GroupingYear = g.Key.Year == null ? 1 : 0,
+            GroupingMonth = g.Key.Month == null ? 1 : 0
+        })
+        .ToList();
+
+    foreach (var record in ordersByEmployeeYearMonth)
+    {
+        Console.WriteLine($"EmployeeID: {record.EmployeeID}, Year: {record.Year}, Month: {record.Month}, Num of Orders: {record.Num}");
+        Console.WriteLine($"GroupingEmployeeID: {record.GroupingEmployeeID}, GroupingYear: {record.GroupingYear}, GroupingMonth: {record.GroupingMonth}");
+    }
+}
+...........

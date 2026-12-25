@@ -1,0 +1,58 @@
+using System;
+using System.Linq;
+
+using (var dbContext = new NikamoozDbContext())
+{
+    // 1. حذف جدول اگر موجود باشد
+    var tableExists = dbContext.Database.ExecuteSqlRaw("IF OBJECT_ID('GroupTable', 'U') IS NOT NULL DROP TABLE GroupTable");
+
+    // 2. ساخت جدول GroupTable
+    dbContext.Database.ExecuteSqlRaw("CREATE TABLE GroupTable (Score INT)");
+
+    // 3. درج رکورد در جدول
+    dbContext.Database.ExecuteSqlRaw("INSERT INTO GroupTable (Score) VALUES (2), (3), (4), (10)");
+
+    // 4. اعمال توابع تجمیعی بر روی جدول
+    var aggregateResults = dbContext.GroupTables
+        .Aggregate(r => new
+        {
+            Num = dbContext.GroupTables.Count(),
+            Total = dbContext.GroupTables.Sum(g => g.Score),
+            MaxVal = dbContext.GroupTables.Max(g => g.Score),
+            MinVal = dbContext.GroupTables.Min(g => g.Score),
+            Avrg = dbContext.GroupTables.Average(g => (double?)g.Score) // استفاده از (double?) برای جلوگیری از خطا در AVG
+        });
+
+    Console.WriteLine($"Num: {aggregateResults.Num}, Total: {aggregateResults.Total}, MaxVal: {aggregateResults.MaxVal}, MinVal: {aggregateResults.MinVal}, Avrg: {aggregateResults.Avrg}");
+
+    // 5. درج مقدار NULL در جدول
+    dbContext.Database.ExecuteSqlRaw("INSERT INTO GroupTable (Score) VALUES (NULL)");
+
+    // 6. بررسی مجدد داده‌ها
+    var allData = dbContext.GroupTables.ToList();
+    foreach (var record in allData)
+    {
+        Console.WriteLine($"Score: {record.Score}");
+    }
+
+    // 7. اعمال مجدد توابع تجمیعی با وجود NULL در جدول
+    var aggregateResultsWithNull = dbContext.GroupTables
+        .Where(g => g.Score.HasValue) // فیلتر کردن NULL ها
+        .Aggregate(r => new
+        {
+            Num = dbContext.GroupTables.Count(),
+            Total = dbContext.GroupTables.Sum(g => g.Score),
+            MaxVal = dbContext.GroupTables.Max(g => g.Score),
+            MinVal = dbContext.GroupTables.Min(g => g.Score),
+            Avrg = dbContext.GroupTables.Average(g => (double?)g.Score)
+        });
+
+    Console.WriteLine($"Num (with NULL): {aggregateResultsWithNull.Num}, Total (with NULL): {aggregateResultsWithNull.Total}, MaxVal (with NULL): {aggregateResultsWithNull.MaxVal}, MinVal (with NULL): {aggregateResultsWithNull.MinVal}, Avrg (with NULL): {aggregateResultsWithNull.Avrg}");
+
+    // 8. استفاده از COUNT(*) که تأثیر NULL را نمی‌بیند
+    var countAll = dbContext.GroupTables.Count();
+    Console.WriteLine($"Count (*): {countAll}");
+    
+    var countNonNull = dbContext.GroupTables.Where(g => g.Score != null).Count();
+    Console.WriteLine($"Count (Non-Null): {countNonNull}");
+}

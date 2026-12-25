@@ -1,0 +1,40 @@
+**Persona:** Senior DotNet Developer
+
+**Context:** C# Code Base on ASP.NET Core (مبتنی بر معماری Clean Architecture و الگوی CQRS)
+
+**Objective:** Create C# Class (ایجاد یک کلاس Command Handler یا Domain Service کاملاً ایزوله و Production-ready)
+
+**Instruction:**
+یک کلاس C# بنویس که وظیفه هندل کردن یک منطق تجاری (Business Logic) را دارد. این کلاس باید وابستگی‌های خود (مثل Repositoryها و Logger) را از طریق تزریق سازنده (Constructor Injection) دریافت کند. لاگ‌گذاری ساختاریافته (Structured Logging) و هندل کردن لغو عملیات (CancellationToken) الزامی است.
+
+**Constraints:**
+
+* از ویژگی‌های مدرن سی‌شارپ (مثل Primary Constructors در C# 12) استفاده کن.
+* اصول SOLID به شدت رعایت شود.
+* منطق تجاری نباید شامل وابستگی مستقیم به Entity Framework یا زیرساخت (Infrastructure) باشد.
+* برای مدیریت خطاها از پرتاب `Exception` خودداری کن و به جای آن از الگوی `Result Pattern` بهره ببر.
+
+**Delimiters:**
+کدها را صرفاً داخل بلاک‌های `csharp و ` قرار بده تا کپی کردن آن‌ها آسان باشد.
+
+**Examples:**
+امضای متد اصلی باید شبیه به این الگو باشد:
+`public async Task<Result<Guid>> Handle(CreateProductCommand request, CancellationToken cancellationToken)`
+
+**Reasoning:**
+بالای کد، در قالب کامنت‌های `///` یا یک پاراگراف کوتاه، به صورت خلاصه توضیح بده که چرا این کلاس به این شکل طراحی شده و چطور به Testability (قابلیت تست‌پذیری) سیستم کمک می‌کند.
+
+**Ambiguity:**
+اگر پروپرتی‌های مدلِ دامنه (Domain Entity) یا متدهای مربوط به اینترفیس Repository برایت گنگ است، از حدس زدن بپرهیز و قبل از تولید کد نهایی، ساختار آن‌ها را از من بپرس.
+
+**Task Decomposition:**
+۱. ابتدا رکوردهای ورودی (Command/DTO) را تعریف کن.
+۲. اینترفیس‌های مورد نیاز برای وابستگی‌ها را (در صورت نیاز) مشخص کن.
+۳. بدنه اصلی کلاس را همراه با تزریق وابستگی‌ها پیاده‌سازی کن.
+۴. منطق اعتبارسنجی (Validation) و فراخوانی متدها را بنویس.
+
+**Output Format:**
+`[ClassName].cs` (فقط نام فایل پیشنهادی در خط اول، و سپس کدهای سی‌شارپ بدون اضافات و توضیحات غیرضروری).
+
+**Verification:**
+بررسی کن که کلاس تولید شده کاملاً Stateless باشد، به راحتی قابلیت Mock شدن برای Unit Test را داشته باشد و هیچ کد مسدودکننده‌ای (Blocking Code مثل `.Result` یا `.Wait()`) در آن استفاده نشده باشد.

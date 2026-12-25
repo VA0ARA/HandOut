@@ -1,0 +1,77 @@
+var products = dbContext.Products
+    .Select(p => new { p.ProductID, p.ProductName, p.CategoryID })
+    .ToList();
+...........
+var productsWithCategoryName = dbContext.Products
+    .Select(p => new {
+        p.ProductID,
+        p.ProductName,
+        p.CategoryID,
+        CategoryName = p.CategoryID switch {
+            1 => "نوشیدنی",
+            2 => "ادویه‌جات",
+            3 => "مرباجات",
+            4 => "محصولات لبنی",
+            5 => "حبوبات",
+            6 => "گوشت و مرغ",
+            7 => "ارگانیک",
+            8 => "دریایی",
+            _ => "متفرقه"
+        }
+    })
+    .OrderBy(p => p.CategoryName)
+    .ToList();
+...............
+var priceCategories = dbContext.OrderDetails
+    .Select(od => new {
+        od.ProductID,
+        od.UnitPrice,
+        UnitPriceCategory = od.UnitPrice < 50 ? "کمتر از 50" :
+                            od.UnitPrice <= 100 ? "بین 50 تا 100" :
+                            od.UnitPrice > 100 ? "بیشتر از 100" :
+                            "نامشخص"
+    })
+    .OrderBy(od => od.UnitPrice)
+    .ToList();
+................
+var employees = dbContext.Employees
+    .Select(e => new {
+        e.EmployeeID,
+        e.FirstName,
+        e.TitleOfCourtesy,
+        Gender = e.TitleOfCourtesy == "Ms." || e.TitleOfCourtesy == "Mrs." ? "Female" :
+                 e.TitleOfCourtesy == "Mr." ? "Male" :
+                 "Unknown"
+    })
+    .ToList();
+..............
+var cityTypes = dbContext.Customers
+    .Select(c => new {
+        c.City,
+        نوع_شهر = c.City == "تهران" ? "پایتخت" : null
+    })
+    .ToList();
+.......
+var customersAsc = dbContext.Customers
+    .OrderBy(c => c.Region)
+    .Select(c => new { c.CustomerID, c.Region })
+    .ToList();
+...........
+var customersDesc = dbContext.Customers
+    .OrderByDescending(c => c.Region)
+    .Select(c => new { c.CustomerID, c.Region })
+    .ToList();
+..............
+var customSort = dbContext.Customers
+    .OrderBy(c => c.Region == null ? 1 : 0)
+    .ThenBy(c => c.Region)
+    .Select(c => new { c.CustomerID, c.Region })
+    .ToList();
+...............
+var finalResult = dbContext.Customers
+    .OrderBy(c => c.Region == null ? 1 : 0)
+    .ThenBy(c => c.Region)
+    .ThenByDescending(c => c.CustomerID)
+    .Select(c => new { c.CustomerID, c.Region })
+    .ToList();
+................

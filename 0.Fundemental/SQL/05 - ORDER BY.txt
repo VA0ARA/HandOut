@@ -1,0 +1,79 @@
+/*
+Entity Framework Core (EF Core) Code Equivalent
+*/
+
+using Microsoft.EntityFrameworkCore;
+using System.Linq;
+using System;
+
+// DbContext و مدل‌ها
+public class AppDbContext : DbContext
+{
+    public DbSet<Order> Orders { get; set; }
+    public DbSet<Employee> Employees { get; set; }
+
+    // برای ایجاد ارتباط بین مدل‌ها و دیتابیس
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+    }
+}
+
+// عدم مرتب‌سازی روی ستون
+using (var context = new AppDbContext())
+{
+    var result = context.Orders
+                       .Where(o => o.CustomerID == 71)
+                       .Select(o => new { o.EmployeeID, OrderYear = EF.Functions.DatePart("year", o.OrderDate) })
+                       .ToList();
+}
+
+// مرتب‌سازی بر اساس ستون
+using (var context = new AppDbContext())
+{
+    var result = context.Orders
+                       .Where(o => o.CustomerID == 71)
+                       .OrderBy(o => o.EmployeeID) // ASC (پیش‌فرض)
+                       .Select(o => new { o.EmployeeID, OrderYear = EF.Functions.DatePart("year", o.OrderDate) })
+                       .ToList();
+}
+
+// استفاده از نام مستعار (Alias) در بخش ORDER BY
+using (var context = new AppDbContext())
+{
+    var result = context.Orders
+                       .Where(o => o.CustomerID == 71)
+                       .OrderByDescending(o => EF.Functions.DatePart("year", o.OrderDate)) // DESC
+                       .Select(o => new { o.EmployeeID, OrderYear = EF.Functions.DatePart("year", o.OrderDate) })
+                       .ToList();
+}
+
+// مرتب‌سازی بر روی بیش از یک ستون
+using (var context = new AppDbContext())
+{
+    var result = context.Employees
+                       .OrderBy(e => e.Region)
+                       .ThenBy(e => e.City)
+                       .Select(e => new { e.EmployeeID, e.Region, e.City })
+                       .ToList();
+}
+
+// مرتب‌سازی با استفاده از شماره ستون (روش غیر استاندارد)
+using (var context = new AppDbContext())
+{
+    var result = context.Orders
+                       .Where(o => o.CustomerID == 71)
+                       .OrderBy(o => EF.Functions.DatePart("year", o.OrderDate))  // Column 2
+                       .ThenBy(o => o.EmployeeID) // Column 1
+                       .Select(o => new { o.EmployeeID, OrderYear = EF.Functions.DatePart("year", o.OrderDate) })
+                       .ToList();
+}
+
+// مرتب‌سازی بر اساس ستونی که در بخش SELECT قرار ندارد
+using (var context = new AppDbContext())
+{
+    var result = context.Employees
+                       .OrderBy(e => e.City) // مرتب‌سازی بر اساس City
+                       .Select(e => new { e.EmployeeID, e.FirstName, e.LastName, e.State })
+                       .ToList();
+}

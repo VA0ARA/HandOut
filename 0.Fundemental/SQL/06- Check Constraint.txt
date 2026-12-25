@@ -1,0 +1,67 @@
+using Microsoft.EntityFrameworkCore;
+
+public class ApplicationDbContext : DbContext
+{
+    public DbSet<Employee> Employees { get; set; }
+    public DbSet<TestTbl> TestTbls { get; set; }
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        // Employees Configuration
+        modelBuilder.Entity<Employee>()
+            .ToTable("Employees");
+
+        modelBuilder.Entity<Employee>()
+            .Property(e => e.ID)
+            .HasDefaultValue(100)
+            .HasConstraintName("myConst10");
+
+        modelBuilder.Entity<Employee>()
+            .Property(e => e.Country)
+            .HasMaxLength(100)
+            .HasDefaultValue("ایران");
+
+        modelBuilder.Entity<Employee>()
+            .Property(e => e.Barcode)
+            .HasMaxLength(100);
+
+        // Adding CHECK constraints (Column Level)
+        modelBuilder.Entity<Employee>()
+            .HasCheckConstraint("myConst10", "ID >= 100");
+
+        modelBuilder.Entity<Employee>()
+            .HasCheckConstraint("myConst20", "Country IN ('ایتالیا', 'ایران', 'آمریکا')");
+
+        modelBuilder.Entity<Employee>()
+            .HasCheckConstraint("myConst30", "Barcode LIKE '[0-9][a-h]/%'");
+
+        // Col1 Check constraint with default value
+        modelBuilder.Entity<Employee>()
+            .Property(e => e.Col1)
+            .HasDefaultValue(-1);
+
+        modelBuilder.Entity<Employee>()
+            .HasCheckConstraint("myConst40", "Col1 > 1000");
+
+        // TestTbl Configuration (Table Level Check)
+        modelBuilder.Entity<TestTbl>()
+            .ToTable("TestTbl");
+
+        modelBuilder.Entity<TestTbl>()
+            .HasCheckConstraint("chk_TestTbl", "Col1 >= Col2");
+    }
+}
+
+public class Employee
+{
+    public int ID { get; set; }
+    public string Country { get; set; }
+    public string Barcode { get; set; }
+    public int Col1 { get; set; }
+}
+
+public class TestTbl
+{
+    public int Col1 { get; set; }
+    public int Col2 { get; set; }
+}

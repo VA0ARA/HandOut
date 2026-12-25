@@ -1,0 +1,157 @@
+SELECT 	
+	EmployeeID,
+	CustomerID,
+	YEAR(OrderDate) AS OrderYear,
+	COUNT(OrderID) AS Num
+FROM dbo.Orders
+	WHERE CustomerID = 1 
+	   OR CustomerID = 2
+GROUP BY GROUPING SETS 
+	(
+		(EmployeeID, CustomerID),
+		(EmployeeID, YEAR(OrderDate)),
+		(CustomerID, YEAR(OrderDate))
+
+..........
+using (var dbContext = new NikamoozDbContext())
+{
+    var groupedData = dbContext.Orders
+        .Where(o => o.CustomerID == 1 || o.CustomerID == 2)
+        .GroupBy(o => new { o.EmployeeID, o.CustomerID, Year = o.OrderDate.Year })
+        .Select(g => new
+        {
+            g.Key.EmployeeID,
+            g.Key.CustomerID,
+            g.Key.Year,
+            Num = g.Count()
+        })
+        .ToList();
+
+    foreach (var record in groupedData)
+    {
+        Console.WriteLine($"EmployeeID: {record.EmployeeID}, CustomerID: {record.CustomerID}, Year: {record.Year}, Num of Orders: {record.Num}");
+    }
+}
+.......
+SELECT 	
+	EmployeeID,
+	CustomerID,
+	YEAR(OrderDate) AS OrderYear,
+	COUNT(OrderID) AS Num
+FROM dbo.Orders
+	WHERE CustomerID = 1 
+	   OR CustomerID = 2
+GROUP BY GROUPING SETS 
+	(
+		(EmployeeID, CustomerID),
+		(EmployeeID, YEAR(OrderDate)),
+		(CustomerID, YEAR(OrderDate))
+	)
+ORDER BY
+	CASE
+		WHEN YEAR(OrderDate) IS NULL THEN 1
+		WHEN EmployeeID IS NULL THEN 2
+		WHEN CustomerID IS NULL THEN 3
+	END;
+.......
+using (var dbContext = new NikamoozDbContext())
+{
+    var groupedData = dbContext.Orders
+        .Where(o => o.CustomerID == 1 || o.CustomerID == 2)
+        .GroupBy(o => new { o.EmployeeID, o.CustomerID, Year = o.OrderDate.Year })
+        .Select(g => new
+        {
+            g.Key.EmployeeID,
+            g.Key.CustomerID,
+            g.Key.Year,
+            Num = g.Count()
+        })
+        .OrderBy(g => g.Year == null ? 1 : (g.EmployeeID == null ? 2 : (g.CustomerID == null ? 3 : 0)))
+        .ToList();
+
+    foreach (var record in groupedData)
+    {
+        Console.WriteLine($"EmployeeID: {record.EmployeeID}, CustomerID: {record.CustomerID}, Year: {record.Year}, Num of Orders: {record.Num}");
+    }
+}
+....
+SELECT 	
+	EmployeeID,
+	CustomerID,
+	YEAR(OrderDate) AS OrderYear,
+	GROUPING_ID(EmployeeID, CustomerID, YEAR(OrderDate)) AS GROUPING_ID_Field
+FROM dbo.Orders
+	WHERE CustomerID = 1 
+	   OR CustomerID = 2
+GROUP BY GROUPING SETS 
+	(
+		(EmployeeID, CustomerID),
+		(EmployeeID, YEAR(OrderDate)),
+		(CustomerID, YEAR(OrderDate))
+	)
+	ORDER BY GROUPING_ID_Field;
+....
+using (var dbContext = new NikamoozDbContext())
+{
+    var groupedDataWithGroupingID = dbContext.Orders
+        .Where(o => o.CustomerID == 1 || o.CustomerID == 2)
+        .GroupBy(o => new { o.EmployeeID, o.CustomerID, Year = o.OrderDate.Year })
+        .Select(g => new
+        {
+            g.Key.EmployeeID,
+            g.Key.CustomerID,
+            g.Key.Year,
+            GroupingID = (g.Key.EmployeeID == null ? 4 : 0) | (g.Key.CustomerID == null ? 2 : 0) | (g.Key.Year == null ? 1 : 0),
+            Num = g.Count()
+        })
+        .OrderBy(g => g.GroupingID)
+        .ToList();
+
+    foreach (var record in groupedDataWithGroupingID)
+    {
+        Console.WriteLine($"EmployeeID: {record.EmployeeID}, CustomerID: {record.CustomerID}, Year: {record.Year}, GroupingID: {record.GroupingID}, Num of Orders: {record.Num}");
+    }
+}
+.....
+SELECT 	
+	EmployeeID,
+	CustomerID,
+	YEAR(OrderDate) AS OrderYear,
+	COUNT(OrderID) AS Num,
+	CASE GROUPING_ID(EmployeeID, CustomerID, YEAR(OrderDate))
+		WHEN 4 THEN N'مشتری و سال'
+		WHEN 2 THEN N'کارمند و سال'
+		WHEN 1 THEN N'کارمند و مشتری'
+	END AS N'گروه بندی بر اساس'
+FROM dbo.Orders
+	WHERE CustomerID = 1 
+	   OR CustomerID = 2
+GROUP BY GROUPING SETS 
+	(
+		(EmployeeID, CustomerID),
+		(EmployeeID, YEAR(OrderDate)),
+		(CustomerID, YEAR(OrderDate))
+	);
+....
+using (var dbContext = new NikamoozDbContext())
+{
+    var groupedDataWithGroupingLabel = dbContext.Orders
+        .Where(o => o.CustomerID == 1 || o.CustomerID == 2)
+        .GroupBy(o => new { o.EmployeeID, o.CustomerID, Year = o.OrderDate.Year })
+        .Select(g => new
+        {
+            g.Key.EmployeeID,
+            g.Key.CustomerID,
+            g.Key.Year,
+            Num = g.Count(),
+            GroupingLabel = (g.Key.EmployeeID == null ? "کارمند و سال" :
+                             g.Key.CustomerID == null ? "مشتری و سال" : "کارمند و مشتری")
+        })
+        .OrderBy(g => g.GroupingLabel)
+        .ToList();
+
+    foreach (var record in groupedDataWithGroupingLabel)
+    {
+        Console.WriteLine($"EmployeeID: {record.EmployeeID}, CustomerID: {record.CustomerID}, Year: {record.Year}, Grouping Label: {record.GroupingLabel}, Num of Orders: {record.Num}");
+    }
+}

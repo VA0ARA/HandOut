@@ -1,0 +1,147 @@
+SELECT
+	EmployeeID,
+	COUNT(OrderID) AS Num
+FROM dbo.Orders
+WHERE EmployeeID <> 9
+GROUP BY EmployeeID;
+...........
+using (var dbContext = new NikamoozDbContext())
+{
+    var ordersExcludingEmployee9 = dbContext.Orders
+        .Where(o => o.EmployeeID != 9)
+        .GroupBy(o => o.EmployeeID)
+        .Select(g => new { g.Key, Num = g.Count() })
+        .ToList();
+
+    foreach (var record in ordersExcludingEmployee9)
+    {
+        Console.WriteLine($"EmployeeID: {record.Key}, Num of Orders: {record.Num}");
+    }
+}
+..........
+SELECT
+	CustomerID,
+	COUNT(OrderID) AS Num
+FROM dbo.Orders
+GROUP BY CustomerID
+HAVING COUNT(OrderID) > 20;
+........
+using (var dbContext = new NikamoozDbContext())
+{
+    var customersWithMoreThan20Orders = dbContext.Orders
+        .GroupBy(o => o.CustomerID)
+        .Where(g => g.Count() > 20)
+        .Select(g => new { g.Key, Num = g.Count() })
+        .ToList();
+
+    foreach (var record in customersWithMoreThan20Orders)
+    {
+        Console.WriteLine($"CustomerID: {record.Key}, Num of Orders: {record.Num}");
+    }
+}
+.........
+SELECT
+	EmployeeID,
+	COUNT(OrderID) AS Num
+FROM dbo.Orders
+WHERE EmployeeID <> 8
+GROUP BY EmployeeID
+HAVING COUNT(OrderID) > 70;
+..............
+using (var dbContext = new NikamoozDbContext())
+{
+    var ordersMoreThan70 = dbContext.Orders
+        .Where(o => o.EmployeeID != 8)
+        .GroupBy(o => o.EmployeeID)
+        .Where(g => g.Count() > 70)
+        .Select(g => new { g.Key, Num = g.Count() })
+        .ToList();
+
+    foreach (var record in ordersMoreThan70)
+    {
+        Console.WriteLine($"EmployeeID: {record.Key}, Num of Orders: {record.Num}");
+    }
+}
+..........
+using (var dbContext = new NikamoozDbContext())
+{
+    var ordersMoreThan70 = dbContext.Orders
+        .Where(o => o.EmployeeID != 8)
+        .GroupBy(o => o.EmployeeID)
+        .Where(g => g.Count() > 70)
+        .Select(g => new { g.Key, Num = g.Count() })
+        .ToList();
+
+    foreach (var record in ordersMoreThan70)
+    {
+        Console.WriteLine($"EmployeeID: {record.Key}, Num of Orders: {record.Num}");
+    }
+}
+......
+SELECT
+	CustomerID, YEAR(OrderDate) AS OrderYear,
+	COUNT(OrderID) AS NumOrders,
+	SUM(Freight) AS TotalFreight
+FROM dbo.Orders
+WHERE CustomerID = 71
+GROUP BY CustomerID, YEAR(OrderDate);
+....... !!!!!!!!!!!!!!!!!!!!!!inja
+using (var dbContext = new NikamoozDbContext())
+{
+    var customerOrders71 = dbContext.Orders
+        .Where(o => o.CustomerID == 71)
+        .GroupBy(o => new { o.CustomerID, OrderYear = o.OrderDate.Year })
+        .Select(g => new { g.Key.CustomerID, g.Key.OrderYear, NumOrders = g.Count(), TotalFreight = g.Sum(o => o.Freight) })
+        .ToList();
+
+    foreach (var record in customerOrders71)
+    {
+        Console.WriteLine($"CustomerID: {record.CustomerID}, OrderYear: {record.OrderYear}, NumOrders: {record.NumOrders}, TotalFreight: {record.TotalFreight}");
+    }
+}
+..............
+SELECT
+	TOP (5) WITH TIES CustomerID,
+	COUNT(OrderID) AS Num
+FROM dbo.Orders
+GROUP BY CustomerID
+ORDER BY Num DESC;
+..........
+using (var dbContext = new NikamoozDbContext())
+{
+    var top5Customers = dbContext.Orders
+        .GroupBy(o => o.CustomerID)
+        .Select(g => new { g.Key, Num = g.Count() })
+        .OrderByDescending(g => g.Num)
+        .Take(5)
+        .ToList();
+
+    foreach (var record in top5Customers)
+    {
+        Console.WriteLine($"CustomerID: {record.Key}, Num of Orders: {record.Num}");
+    }
+}
+..........
+SELECT 
+	EmployeeID, 
+	COUNT(OrderID) AS Num
+FROM dbo.Orders
+WHERE EmployeeID BETWEEN 1 AND 3
+GROUP BY ALL EmployeeID
+ORDER BY EmployeeID;
+..........
+using (var dbContext = new NikamoozDbContext())
+{
+    var employeeOrders = dbContext.Orders
+        .Where(o => o.EmployeeID >= 1 && o.EmployeeID <= 3)
+        .GroupBy(o => o.EmployeeID)
+        .Select(g => new { g.Key, Num = g.Count() })
+        .OrderBy(g => g.Key)
+        .ToList();
+
+    foreach (var record in employeeOrders)
+    {
+        Console.WriteLine($"EmployeeID: {record.Key}, Num of Orders: {record.Num}");
+    }
+}
+...........

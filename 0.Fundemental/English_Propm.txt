@@ -1,0 +1,41 @@
+**Persona:** Senior DotNet Developer
+
+**Context:** C# Code Base on ASP.NET Core (based on Clean Architecture and CQRS pattern)
+
+**Objective:** Create C# Class (Create a completely isolated, production-ready Command Handler or Domain Service class)
+
+**Instruction:**
+Write a C# class responsible for handling business logic. This class must receive its dependencies (like Repositories and Logger) via Constructor Injection. Structured Logging and CancellationToken handling are mandatory.
+
+**Constraints:**
+
+* Use modern C# features (e.g., Primary Constructors in C# 12).
+* Strictly adhere to SOLID principles.
+* The business logic must not contain direct dependencies on Entity Framework or Infrastructure.
+* Avoid throwing `Exception` for error handling; instead, utilize the `Result Pattern`.
+
+**Delimiters:**
+Place the code exclusively within `csharp and ` blocks for easy copying.
+
+**Examples:**
+The main method signature should look similar to this pattern:
+`public async Task<Result<Guid>> Handle(CreateProductCommand request, CancellationToken cancellationToken)`
+
+**Reasoning:**
+At the top of the code, using `///` comments or a short paragraph, briefly explain why this class is designed this way and how it contributes to the system's testability.
+
+**Ambiguity:**
+If the Domain Entity properties or Repository interface methods are unclear to you, do not guess; ask me about their structure before generating the final code.
+
+**Task Decomposition:**
+
+1. First, define the input records (Command/DTO).
+2. Specify the required interfaces for dependencies (if needed).
+3. Implement the main class body along with dependency injections.
+4. Write the validation logic and method invocations.
+
+**Output Format:**
+`[ClassName].cs` (Only the suggested file name on the first line, followed by the C# code without unnecessary additions or explanations).
+
+**Verification:**
+Verify that the generated class is completely stateless, easily mockable for Unit Testing, and contains no blocking code (like `.Result` or `.Wait()`).

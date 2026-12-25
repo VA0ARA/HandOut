@@ -1,0 +1,23 @@
+var result = context.Orders
+    .OrderByDescending(o => o.OrderDate)
+    .Take(10)
+    .Select(o => new { o.OrderID, o.OrderDate, o.CustomerID, o.EmployeeID })
+    .ToList();
+var result = context.Orders
+    .OrderByDescending(o => o.OrderDate)
+    .Skip(0)
+    .Take(10)
+    .Select(o => new { o.OrderID, o.OrderDate, o.CustomerID, o.EmployeeID })
+    .ToList();
+var result = context.Orders
+    .OrderByDescending(o => o.OrderDate)
+    .Skip(10)
+    .Take(5)
+    .Select(o => new { o.OrderID, o.OrderDate, o.CustomerID, o.EmployeeID })
+    .ToList();
+var result = context.Orders
+    .OrderByDescending(o => o.OrderDate)
+    .ThenByDescending(o => o.OrderID)
+    .Skip(10)
+    .Select(o => new { o.OrderID, o.OrderDate, o.CustomerID, o.EmployeeID })
+    .ToList();

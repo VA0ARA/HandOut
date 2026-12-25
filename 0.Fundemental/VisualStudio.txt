@@ -1,0 +1,120 @@
+1.ctrl+ ^   ctrl+ فلش پایین  #navigate page
+..............................................................................................
+2.home + >-end + >
+..............................................................................................
+tab # go right   tab+shift
+           #go left
+alt+feleshe bala ya pain
+           #khat jabeja mishe 
+..............................................................................................
+6.shift+felesh rast -chap-pain -bala #char select 
+7.shift+ctrl+felesh rast -chap #kalame select
+8.shift+ end
+9.shift+home
+..............................................................................................
+10.ctrl+w
+11.ctrl+D
+12.alt+shift+felesh bala -pain:chand typi
+..............................................................................................
+14.ctrl+g 
+15.ctrl+;
+16.ctrl+F
+ctrl +T
+..............................................................................................
+shift+delete:delete all the line
+ctrl+backsapce:delete one word 
+..............................................................................................
+باز و بسته کردن یک بلاک مثل ریجن  از فلش کنار یا شورت کاتش 
+ctrl + m +m
+..............................................................................................
+//commend
+ctrl +k+c
+ctrl+k+u // undo
+..............................................................................................
+shift+ alt+Enter   ##fullscreen
+..............................................................................................
+//move between tabs in visual studio
+ctrl+tab
+..............................................................................................
+..............snipet....................................
+cw+tap
+class tab+tab
+ctor +tab+tab
+prop +tab+tab
+............................
+tools>>get tools and fetures >> show install 
+....................................
+Tools >> option  کامل نگا کن
+*********************************************************************************
+**********************************************************************************Break point
+************************************************************************************
+Tools >>option
+..........................................................
+**F9 
+    #hit set break point
+**ctrl+shift+F9
+    #delet all break point
+..........................................................
+F5:run
+Ctrl+shift+F5
+F11
+shift+F11
+F10
+..........................................................
+Debug Menu
+..........................................................
+view details in exception windows
+..........................................................
+specific exception
+General exception
+..........................................................
+Set condition for break point :right click on the breakpoint set condition for variable 
+راست کلید روی خود بریک پوینت
+out put window 
+set action for it 
+set lable for break point and sort it in breakpoint window
+set function breakpoint n breakpoint window
+export breakpoint!!!!!     in breakpoint window
+...........................................
+ctrl+K:book mark
+ctrl+k+p     ctrlk+n
+ctrl +R+R //reanme method and variable that reaped more than one .... times
+ctrl+k+D:space remove amonge the code 
+..........Roslyn
+Microsoft.CodeAnalysis.CSharp
+................Add Watch
+run debugger 
+select piece of code 
+right click select Add watch
++search
++ change the value of variable 
+......
+ctrl+w+1 ,2 ....
+دیدن پنجره واچ 
+...............
+درحالتی که دیباگ فعال است
+immidate windows >> ctrl+alt+I
+............
+trace point >> rightclick on the break point find action click on it
+یک شرط گذاشتن برای اینکه بببیم خطا کجاست بدون اینکه کل کد را تغییر بدم
+.............................
+Tools>>Import,Export??
+.................................
+Tools>Option>General
+..................................
+Tools>Code Snappet MAnager
+.........................................
+Edit>Advance>Fromaneted Selected
+........................................
+ALt=F12 >> Peek defenition
+F12 >> Defenition
+........................
+shift+F12 //find all refrence
+..........................search
+Edit>. Go 
+...................AdvanceDebuging CourseVisual
+Profilerview
+Resharper
+Roslony
+
+

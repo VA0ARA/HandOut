@@ -1,0 +1,97 @@
+using (var dbContext = new NikamoozDbContext())
+{
+    // LEN / DATALENGTH
+    var str = "سلام";
+    var len = str.Length;
+    var byteLength = Encoding.Unicode.GetByteCount(str);
+
+    // UPPER / LOWER
+    var upperStr = "my sTRing".ToUpper();
+    var lowerStr = "my sTRing".ToLower();
+
+    // LTRIM / RTRIM
+    var trimmedStart = " str ".TrimStart();
+    var trimmedEnd = " str ".TrimEnd();
+    var fullyTrimmed = " str ".Trim();
+
+    // LEFT / RIGHT
+    var name = "علیرضا";
+    var left3 = name.Substring(0, 3);
+    var right3 = name.Substring(name.Length - 3);
+
+    // SUBSTRING
+    var subStr = "My String".Substring(0, 2); // index starts at 0
+
+    // CHARINDEX
+    var text = "امیر حسین سعیدی";
+    var index1 = text.IndexOf(" ");
+    var index2 = text.IndexOf("ید");
+    var index3 = text.IndexOf("یک"); // returns -1 if not found
+
+    // PATINDEX – با Regex
+    var pattern1 = Regex.Match("3ab12cd34ef56gh", @"\d").Index;
+    var pattern2 = Regex.Match("a4b12cd34ef56gh", @"\d").Index;
+    var pattern3 = Regex.Match("3ab12cd34ef56gh", "1").Index;
+
+    // REPLACE
+    var replaced = "my-string    is-simple!".Replace("-", " ");
+
+    // تمرین: تعداد کاراکتر 'ا' در هر شهر
+    var cityCharCounts = dbContext.Customers
+        .Select(c => new {
+            c.City,
+            Num = c.City.Count(ch => ch == 'ا')
+        })
+        .ToList();
+
+    // تمرین: تعداد کاراکتر غیر 'ا' در هر شهر
+    var cityNonCharCounts = dbContext.Customers
+        .Select(c => new {
+            c.City,
+            Num = c.City.Count(ch => ch != 'ا')
+        })
+        .ToList();
+
+    // REPLICATE
+    var repeated = string.Concat(Enumerable.Repeat("abc", 3));
+
+    // STUFF
+    var stuff1 = "Test".Remove(1, 1).Insert(1, "***"); // حذف از ایندکس 1
+    var myStr = "SQL Server Management Studio";
+    var replacedStr = myStr.Replace(myStr, "SSMS");
+
+    // + برای اتصال رشته‌ها
+    var fullNames = dbContext.Employees
+        .Select(e => new {
+            e.EmployeeID,
+            FullName = e.FirstName + "-" + e.LastName
+        })
+        .ToList();
+
+    // CONCAT برای اتصال رشته‌ها
+    var concatTest = string.Concat("my", ",", "String", ",", "is", ",", "simple", "!");
+    var nullTest1 = "A" + (string?)null + "-" + "B"; // خروجی: "A-B"
+    var nullTest2 = string.Concat("A", null, "-", "B"); // خروجی: "A-B"
+
+    // CONCAT در EF
+    var customerLocations1 = dbContext.Customers
+        .Select(c => new {
+            c.CustomerID,
+            c.State,
+            c.Region,
+            c.City,
+            Cust_location = string.Concat(c.State, "*", c.Region, "*", c.City)
+        })
+        .ToList();
+
+    // تمرین: استفاده از + و ISNULL
+    var customerLocations2 = dbContext.Customers
+        .Select(c => new {
+            c.CustomerID,
+            c.State,
+            c.Region,
+            c.City,
+            Cust_location = (c.State ?? "") + "*" + (c.Region ?? "") + "*" + c.City
+        })
+        .ToList();
+}

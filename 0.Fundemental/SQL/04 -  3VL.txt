@@ -1,0 +1,45 @@
+var result = dbContext.Customers
+    .Where(c => c.Region == "جنوب")
+    .Select(c => new { c.CustomerID, c.State, c.Region, c.City })
+    .ToList();
+..........
+var result = dbContext.Customers
+    .Where(c => c.Region != "جنوب")
+    .Select(c => new { c.CustomerID, c.State, c.Region, c.City })
+    .ToList();
+.............
+var result = dbContext.Customers
+    .Where(c => c.Region == null)
+    .ToList();
+.................
+var result = dbContext.Customers
+    .Where(c => c.Region != null)
+    .ToList();
+..................
+var result = dbContext.Customers
+    .Where(c => c.Region != "جنوب" || c.Region == null)
+    .ToList();
+.............
+var result = dbContext.Customers
+    .Where(c => (c.Region ?? "") != "جنوب")
+    .ToList();
+...............
+var item1 = new ChkConstraint { Family = "سعیدی", Score = 100 };
+var item2 = new ChkConstraint { Family = "پرتوی" }; // Score is null
+dbContext.ChkConstraints.AddRange(item1, item2);
+dbContext.SaveChanges();
+
+// این مورد باعث خطای Constraint می‌شود اگر دیتابیس آن را enforce کند
+var itemInvalid = new ChkConstraint { Family = "احمدی", Score = -10 };
+dbContext.ChkConstraints.Add(itemInvalid);
+dbContext.SaveChanges();
+................
+var result = dbContext.Orders
+    .Select(o => new
+    {
+        o.OrderID,
+        OrderYear = o.OrderDate.Year,
+        NextYear = o.OrderDate.Year + 1
+    })
+    .ToList();
+..............

@@ -1,0 +1,128 @@
+............................................................................................................................................................................version
+dotnet --version
+............................................................................................................................................................................install
+sudo apt update
+sudo apt install -y dotnet-sdk-7.0
+...............Install the .NET SDK
+For Ubuntu/Debian:
+wget https://packages.microsoft.com/config/ubuntu/20.04/packages-microsoft-prod.deb -O packages-microsoft-prod.deb
+sudo dpkg -i packages-microsoft-prod.deb
+sudo apt update
+sudo apt install -y dotnet-sdk-8.0
+For CentOS/RHEL:
+sudo rpm -Uvh https://packages.microsoft.com/config/rhel/7/packages-microsoft-prod.rpm
+sudo yum install -y dotnet-sdk-8.0
+sudo rpm -Uvh https://packages.microsoft.com/config/rhel/7/packages-microsoft-prod.rpm
+sudo yum install -y dotnet-sdk-8.0
+.............................................................................................................................................................................create project
+dotnet new mvc -n MyMvcApp
+............................................................................................................................................................................Blank project
+dotnet new web --name ProjectName
+dotnet new web --name ProjectName --output PathToDirectory
+.........show list of project type
+dotnet new list
+............................................................................................................................................................................run-build-restore
+dotnet run
+dotnet restore #Restore Dependencies
+dotnet build #Build Project
+code .
+Run Tests: dotnet test
+..................RUN
+cd C:\path\to\your\project
+dotnet restore
+dotnet build
+$env:ASPNETCORE_ENVIRONMENT="Development"
+dotnet run
+.............................Run PowerSell-Dll
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+dotnet AFAPIUnity.dll
+.............................Run beforee publish+first profile of lunch setting 
+dotnet run --project "Enpoit1.csproj" --environment "Development"
+dotnet run --project "Enpoit1.csproj" --environment "Production"
+dotnet run --project "Enpoit1.csproj"
+............................................................................................................................................................................create class
+touch MyClass.cs
+............................................................................................................................................................................add package
+dotnet add package PackageName
+dotnet list package
+............................................................................................................................................................................add refrence 
+dotnet add reference ../PathToOtherProject/OtherProject.csproj
+right click on project
+............................................................................................................................................................................Install Entity Framework 
+dotnet tool install --global dotnet-ef
+dotnet ef --version
+dotnet ef migrations add InitialCreate
+dotnet ef migrations add MigrationName --project YourProject.Infrastructure --startup-project YourProject.Api
+dotnet ef migrations add DevelopmentINIT --project YourDbContextProject --startup-project YourEndpoint1Project --context AppDbContext --output-dir Migrations/Development --environment Development
+dotnet ef migrations list --project YourProject.Infrastructure --startup-project YourProject.Api
+dotnet ef migrations remove --project YourProject.Infrastructure --startup-project YourProject.Api
+dotnet ef database update
+dotnet ef database update --project YourProject.Infrastructure --startup-project YourProject.Api
+
+............................................................................................................................................................................SqlServer
+dotnet add package Microsoft.EntityFrameworkCore.SqlServer
+sqlcmd -S localhost,1433 -U sa -P YourPassword123 -Q "CREATE DATABASE MyNewDatabase"
+sqlcmd -S db.animatfree.ir,4030 -U sa -P "18s<Rl0hF*J0WR02<x+)_#UA" -Q "CREATE DATABASE LogOfDataBaseAPI"
+sqlcmd -S db.animatfree.ir,4030 -U sa -P "18s<Rl0hF*J0WR02<x+)_#UA" -Q "SELECT name FROM sys.databases"
+$env:ASPNETCORE_ENVIRONMENT="Development"
+dotnet ef database update --project "Project\1\adminpanelofanimatefree-master\AFAP.EndPointMVCPattern\" --context AppDbContext
+$env:ASPNETCORE_ENVIRONMENT="Production"
+dotnet ef database update --project "Project\1\adminpanelofanimatefree-master\AFAP.EndPointMVCPattern\" --context AppDbContext
+$env:ASPNETCORE_ENVIRONMENT="Production"
+dotnet ef database update --project "Project\1\adminpanelofanimatefree-master\APAF.Infrustructuer.EFCore" --startup-project "Project\1\adminpanelofanimatefree-master\AFAP.EndPointMVCPattern\" --context AppDbContext
+$env:ASPNETCORE_ENVIRONMENT="Development"
+dotnet ef database update --project "Project\1\adminpanelofanimatefree-master\APAF.Infrustructuer.EFCore" --startup-project "Project\1\adminpanelofanimatefree-master\AFAP.EndPointMVCPattern\" --context AppDbContext
+............................list of DataBase
+sqlcmd -S db.animatfree.ir,4030 -U sa -P "18s<Rl0hF*J0WR02<x+)_#UA" -Q "SELECT name FROM sys.databases"
+............................DeleteDatabse
+sqlcmd -S db.animatfree.ir,4030 -U sa -P "18s<Rl0hF*J0WR02<x+)_#UA" -Q "DROP DATABASE AdminProductionDatabase"
+...........................See table
+sqlcmd -S db.animatfree.ir,4030 -d AdminDeveloperDatabase -U sa -P "18s<Rl0hF*J0WR02<x+)_#UA" -Q "SELECT * FROM Avaters"
+...........................listof table 
+sqlcmd -S db.animatfree.ir,4030 -d AdminProductionDatabase -U sa -P "18s<Rl0hF*J0WR02<x+)_#UA" -Q "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = 'BASE TABLE';"
+..............................Update with conection string
+dotnet ef database update --project "Project\SimpProjectToDevelopMigrationOnRealDataBase\Infrustructure" --startup-project "Project\SimpProjectToDevelopMigrationOnRealDataBase\Enpoit1\" --context ApplicationDbContext --connection "Server=.;Database=EFTestPro;Trusted_Connection=True;TrustServerCertificate=True"
+dotnet ef database update --project "Project\SimpProjectToDevelopMigrationOnRealDataBase\Infrustructure" --startup-project "Project\SimpProjectToDevelopMigrationOnRealDataBase\Enpoit1\" --context ApplicationDbContext --connection "Server=.;Database=EFTestApp;Trusted_Connection=True;TrustServerCertificate=True" 
+dotnet ef database update --project "Project\SimpProjectToDevelopMigrationOnRealDataBase\Infrustructure" --startup-project "Project\SimpProjectToDevelopMigrationOnRealDataBase\Enpoit1\" --context ApplicationDbContext --connection "Server=.;Database=EFTestDev;Trusted_Connection=True;TrustServerCertificate=True"
+............................Create databse for Log 
+sqlcmd -S db.animatfree.ir,4030 -U sa -P "18s<Rl0hF*J0WR02<x+)_#UA" -Q "CREATE DATABASE LogOfDataBaseAPI"
+............................list of DataBase
+sqlcmd -S db.animatfree.ir,4030 -U sa -P "18s<Rl0hF*J0WR02<x+)_#UA" -Q "SELECT name FROM sys.databases"
+............................DeleteDatabse
+sqlcmd -S db.animatfree.ir,4030 -U sa -P "18s<Rl0hF*J0WR02<x+)_#UA" -Q "DROP DATABASE AdminProductionDatabase"
+...........................See table
+sqlcmd -S db.animatfree.ir,4030 -d AdminDeveloperDatabase -U sa -P "18s<Rl0hF*J0WR02<x+)_#UA" -Q "SELECT * FROM Avaters"
+...........................listof table 
+sqlcmd -S db.animatfree.ir,4030 -d AdminProductionDatabase -U sa -P "18s<Rl0hF*J0WR02<x+)_#UA" -Q "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_TYPE = 'BASE TABLE';"
+.............................. migration and update data base 
+$env:ASPNETCORE_ENVIRONMENT="Development"
+dotnet ef database update --project "Project\SimpProjectToDevelopMigrationOnRealDataBase\Infrustructure" --startup-project "Project\SimpProjectToDevelopMigrationOnRealDataBase\Enpoit1\" --context ApplicationDbContext 
+$env:ASPNETCORE_ENVIRONMENT="Production"
+dotnet ef database update --project "Project\SimpProjectToDevelopMigrationOnRealDataBase\Infrustructure" --startup-project "Project\SimpProjectToDevelopMigrationOnRealDataBase\Enpoit1\" --context ApplicationDbContext 
+
+
+............................................................................................................................................................................Run the ASP.NET Application
+cd /var/www/myapp/publish
+dotnet YourApp.dll
+............................................................................................................................................................................set Environment
+$env:ASPNETCORE_ENVIRONMENT = "Production"
+$env:ASPNETCORE_URLS = "https://localhost:7132;"
+............................................................................................................................................................................ConectionString
+Server=db.animatfree.ir,4030;Database=AdminProductionDatabase;User Id=sa;Password=18s<Rl0hF*J0WR02<x+)_#UA;TrustServerCertificate=True
+Server=db.animatfree.ir,4030;Database=AdminDeveloperDatabase;User Id=sa;Password=18s<Rl0hF*J0WR02<x+)_#UA;TrustServerCertificate=True
+Server=https://db.animatfree.ir,4030;Database=LogOfDataBaseAdmin;User Id=sa;Password=18s<Rl0hF*J0WR02<x+)_#UA;Trusted_Connection=False;TrustServerCertificate=True
+Server=https://db.animatfree.ir,4030;Database=LogOfDataBaseAPI;User Id=sa;Password=18s<Rl0hF*J0WR02<x+)_#UA;Trusted_Connection=False;TrustServerCertificate=True
+............................................................................................................................................................................show Environment
+$env:ASPNETCORE_ENVIRONMENT
+............................................................................................................................................................................publish
+dotnet publish /home/abedinara/App/AdminAPIRepo/animatefreeapiandadminpanel/AFAP.EndPointMVCPattern/AFAP.EndPointMVCPattern.csproj -c Release -r linux-x64 --self-contained -o /home/abedinara/Panel
+dotnet publish /home/abedinara/App/AdminAPIRepo/animatefreeapiandadminpanel/AFAPIUnity/AFAPIUnity.csproj -c Release -r linux-x64 --self-contained -o /home/abedinara/API
+.....................
+dotnet publish /home/abedinara/App/AdminAPIRepo/animatefreeapiandadminpanel/AFAP.EndPointMVCPattern/AFAP.EndPointMVCPattern.csproj -c Release -r linux-x64 --self-contained -o /home/abedinara/Panel
+..................
+export ASPNETCORE_ENVIRONMENT=Production
+...........
+dotnet YourAppName.dll
+........
+dotnet publish /home/abedinara/App/AdminAPIRepo/animatefreeapiandadminpanel/AFAPIUnity/AFAPIUnity.csproj -c Release -r linux-x64 --self-contained -o /home/abedinara/API
+

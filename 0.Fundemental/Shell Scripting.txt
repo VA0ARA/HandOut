@@ -1,0 +1,137 @@
+lsmod | grep -i kvm
+.........................................................................
+find Shell
+echo $0
+list of Shell 
+cat /etc/shells
+find defualt shell 
+grep "^$USER:" /etc/passwd
+..................................................................
+Execution Permission:
+chmod +x script.sh
+# دسترسی حاصل معمولاً شبیه به -rwxr-xr-x (اکتال 755) خواهد بود
+Absolute Path:
+/home/userdir/script.bash
+Relative Path:
+./script.sh
+........................................................
+#!/bin/bash
+
+LOG_FILE="/tmp/system_report.txt"
+
+echo "=== System Inspection ===" > "$LOG_FILE"
+echo "Executed by: $(whoami)" >> "$LOG_FILE"
+echo "Current directory: $(pwd)" >> "$LOG_FILE"
+echo "System kernel: $(uname -r)" >> "$LOG_FILE"
+
+echo "=== Failed Requests Analysis ===" >> "$LOG_FILE"
+# فیلتر لاگ، استخراج IPها با awk، مرتب‌سازی، حذف تکراری و شمارش
+cat /var/log/nginx/access.log 2>/dev/null | grep " 500 " | awk '{print $1}' | sort | uniq -c >> "$LOG_FILE"
+
+echo "Report generated at: $LOG_FILE"
+.........................................................
+echo "سرویس با موفقیت فعال شد."
+echo -e "خط اول\nخط دوم"
+گرفتن متغیر:
+read USERNAME
+echo "کاربر انتخاب‌شده: $USERNAME"
+
+نمایش پیام همراه با دریافت ورودی (سوییچ -p):
+read -p "لطفاً پورت سرویس را مشخص کنید: " PORT
+
+
+
+if [ condition ]; then
+    # کاری که در صورت برقرار بودن شرط انجام می‌شود (do this)
+else
+    # کاری که در غیر این صورت اجرا می‌شود (do that)
+fi
+
+سناریو:
+#!/bin/bash
+
+CONFIG_PATH="/var/www/mybackend/appsettings.Production.json"
+
+if [ -f "$CONFIG_PATH" ]; then
+    echo "Configuration file detected. Launching service..."
+    sudo systemctl restart mybackend.service
+else
+    echo "Error: $CONFIG_PATH is missing! Deployment aborted."
+    exit 1
+fi
+
+
+
+
+for color in green blue red; do
+    echo "Current color is: $color"
+done
+
+
+
+var colors = new[] { "green", "blue", "red" };
+foreach (var color in colors)
+{
+    Console.WriteLine($"Current color is: {color}");
+}
+
+روش بازه عددی (Range):
+for i in {1..10}; do
+    echo "Iteration number: $i"
+done
+
+
+for ((i = 1; i <= 10; i++)); do
+    echo "Step $i"
+done
+
+
+
+while [ condition ]
+do
+    command1
+    command2
+    ...
+done
+
+
+case "$VARIABLE" in
+    pattern1)
+        # دستورات مربوط به گزینه اول
+        ;;
+    pattern2)
+        # دستورات مربوط به گزینه دوم
+        ;;
+    *)
+        # حالت پیش‌فرض (Default / Fallback) در صورت عدم تطابق با موارد بالا
+        ;;
+esac
+
+
+alias name="command"
+دائمی کردن الیاس
+nano ~/.bashrc
+
+حالت اول: تنظیم الیاس برای کاربر جاری (User):
+# باز کردن فایل کانفیگ کاربر جاری
+nano ~/.bashrc
+
+# اضافه کردن خط زیر در انتهای فایل:
+alias dwatch="dotnet watch run"
+
+# اعمال آنی در همان ترمینال بدون نیاز به خروج
+source ~/.bashrc
+
+
+
+
+# ساخت یک فایل مجزا برای الیاس‌های سراسری سرور
+sudo nano /etc/profile.d/dev_aliases.sh
+
+# قرار دادن الیاس‌ها درون فایل:
+alias dps="docker ps --format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'"
+alias syserr="journalctl -p 3 -xb"
+
+# ذخیره و اعمال دسترسی خواندن برای همه
+sudo chmod 644 /etc/profile.d/dev_aliases.sh
+

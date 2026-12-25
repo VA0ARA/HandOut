@@ -1,0 +1,111 @@
+SELECT
+	CustomerID, OrderID
+FROM dbo.Orders
+ORDER BY CustomerID;
+
+............
+using (var dbContext = new NikamoozDbContext())
+{
+    var orders = dbContext.Orders
+        .OrderBy(o => o.CustomerID)
+        .Select(o => new { o.CustomerID, o.OrderID })
+        .ToList();
+
+    foreach (var order in orders)
+    {
+        Console.WriteLine($"CustomerID: {order.CustomerID}, OrderID: {order.OrderID}");
+    }
+}
+.........
+SELECT
+	CustomerID,
+	COUNT(OrderID) AS Num
+FROM dbo.Orders
+GROUP BY CustomerID;
+...........
+using (var dbContext = new NikamoozDbContext())
+{
+    var orderCounts = dbContext.Orders
+        .GroupBy(o => o.CustomerID)
+        .Select(g => new { g.Key, Num = g.Count() })
+        .ToList();
+
+    foreach (var record in orderCounts)
+    {
+        Console.WriteLine($"CustomerID: {record.Key}, Num of Orders: {record.Num}");
+    }
+}
+..........
+using (var dbContext = new NikamoozDbContext())
+{
+    var orderCounts = dbContext.Orders
+        .GroupBy(o => o.CustomerID)
+        .Select(g => new { g.Key, Num = g.Count() })
+        .ToList();
+
+    foreach (var record in orderCounts)
+    {
+        Console.WriteLine($"CustomerID: {record.Key}, Num of Orders: {record.Num}");
+    }
+}
+........
+SELECT
+	CustomerID,
+	COUNT(OrderID) AS Num,
+	MAX(OrderDate) AS NewOrder
+FROM dbo.Orders
+GROUP BY CustomerID;
+.........
+using (var dbContext = new NikamoozDbContext())
+{
+    var orderDetails = dbContext.Orders
+        .GroupBy(o => o.CustomerID)
+        .Select(g => new { g.Key, Num = g.Count(), NewOrder = g.Max(o => o.OrderDate) })
+        .ToList();
+
+    foreach (var record in orderDetails)
+    {
+        Console.WriteLine($"CustomerID: {record.Key}, Num of Orders: {record.Num}, Newest Order Date: {record.NewOrder}");
+    }
+}
+........
+SELECT
+	State, City,
+	COUNT(CustomerID) AS Num
+FROM dbo.Customers
+GROUP BY State, City;
+.........
+using (var dbContext = new NikamoozDbContext())
+{
+    var customerCounts = dbContext.Customers
+        .GroupBy(c => new { c.State, c.City })
+        .Select(g => new { g.Key.State, g.Key.City, Num = g.Count() })
+        .ToList();
+
+    foreach (var record in customerCounts)
+    {
+        Console.WriteLine($"State: {record.State}, City: {record.City}, Num of Customers: {record.Num}");
+    }
+}
+.........
+SELECT
+	EmployeeID, YEAR(OrderDate) AS OrderYear,
+	COUNT(OrderID) AS NUM,
+	SUM(Freight) AS Rate
+FROM dbo.Orders
+GROUP BY EmployeeID, YEAR(OrderDate)
+ORDER BY EmployeeID;
+.............
+using (var dbContext = new NikamoozDbContext())
+{
+    var employeeOrders = dbContext.Orders
+        .GroupBy(o => new { o.EmployeeID, OrderYear = o.OrderDate.Year })
+        .Select(g => new { g.Key.EmployeeID, g.Key.OrderYear, Num = g.Count(), Rate = g.Sum(o => o.Freight) })
+        .OrderBy(g => g.EmployeeID)
+        .ToList();
+
+    foreach (var record in employeeOrders)
+    {
+        Console.WriteLine($"EmployeeID: {record.EmployeeID}, OrderYear: {record.OrderYear}, Num of Orders: {record.Num}, Total Freight: {record.Rate}");
+    }
+}
